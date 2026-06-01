@@ -46,17 +46,53 @@ function Stepper({ item, value, onChange }) {
   );
 }
 
-// Placeholder product thumbnail — tinted tile + serif initial (no fake imagery)
-function Thumb({ item, size = 44 }) {
+// Product thumbnail — tap to upload a real photo; persists (downscaled) in localStorage.
+const PROD_IMG_KEY = 'bobo_prod_imgs_v2';
+function loadImgs() { try { return JSON.parse(localStorage.getItem(PROD_IMG_KEY)) || {}; } catch (e) { return {}; } }
+function saveImgs(o) { localStorage.setItem(PROD_IMG_KEY, JSON.stringify(o)); window.dispatchEvent(new Event('bobo-imgs')); }
+
+function Thumb({ item, size = 46 }) {
   const c = CATS[item.cat];
-  const emoji = (PRODUCT_EMOJI && PRODUCT_EMOJI[item.id]) || CAT_EMOJI[item.cat] || '🥐';
+  const [img, setImg] = useState(() => loadImgs()[item.id] || null);
+  const inputRef = useRef(null);
+  useEffect(() => {
+    const h = () => setImg(loadImgs()[item.id] || null);
+    window.addEventListener('bobo-imgs', h);
+    return () => window.removeEventListener('bobo-imgs', h);
+  }, [item.id]);
+
+  const pick = (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const im = new Image();
+      im.onload = () => {
+        const max = 180;
+        const scale = Math.min(1, max / Math.max(im.width, im.height));
+        const w = Math.round(im.width * scale), hgt = Math.round(im.height * scale);
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = hgt;
+        cv.getContext('2d').drawImage(im, 0, 0, w, hgt);
+        const data = cv.toDataURL('image/jpeg', 0.82);
+        const all = loadImgs(); all[item.id] = data;
+        try { saveImgs(all); setImg(data); } catch (err) { alert('Storage full — remove a photo or two.'); }
+      };
+      im.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const initial = item.short.replace(/[^A-Za-z]/, '').charAt(0).toUpperCase() || 'B';
+  const src = img || photoUrl(item);
   return (
-    <div style={{
-      width: size, height: size, borderRadius: 13, flexShrink: 0,
-      background: c.tile,
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-      fontSize: size * 0.52, lineHeight: 1,
-    }}>{emoji}</div>
+    <button type="button" className="thumb" aria-label={'Upload photo for ' + item.short}
+      style={{ width: size, height: size, background: src ? '#fff' : c.tile, color: c.ink }}
+      onClick={() => inputRef.current && inputRef.current.click()}>
+      {src ? <img src={src} alt="" loading="lazy" /> : <span style={{ fontSize: size * 0.46 }}>{initial}</span>}
+      <span className="thumb-cam"><Icon name="camera" size={11} sw={2} stroke="#fff" /></span>
+      <input ref={inputRef} type="file" accept="image/*" onChange={pick} style={{ display: 'none' }} />
+    </button>
   );
 }
 

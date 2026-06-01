@@ -11,12 +11,12 @@ const CAFE_TABS = [
 function useCafeState() {
   const [data, setData] = useState(() => {
     try {
-      const s = JSON.parse(localStorage.getItem('bobo_cafe_v2'));
+      const s = JSON.parse(localStorage.getItem('bobo_cafe_v3'));
       if (s) return s;
     } catch (e) {}
     return { order: SEED_ORDER, notes: SEED_NOTES, confirmed: false };
   });
-  useEffect(() => { localStorage.setItem('bobo_cafe_v2', JSON.stringify(data)); }, [data]);
+  useEffect(() => { localStorage.setItem('bobo_cafe_v3', JSON.stringify(data)); }, [data]);
 
   const qty = (day, id) => (data.order[day] && data.order[day][id]) || 0;
   const setQty = (day, id, v) => setData(d => {

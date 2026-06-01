@@ -19,10 +19,10 @@ const STOP_LINES = {
 
 function useRouteState() {
   const [stops, setStops] = useState(() => {
-    try { const s = JSON.parse(localStorage.getItem('bobo_route_v2')); if (s) return s; } catch (e) {}
+    try { const s = JSON.parse(localStorage.getItem('bobo_route_v3')); if (s) return s; } catch (e) {}
     return ROUTE.map(r => ({ ...r }));
   });
-  useEffect(() => { localStorage.setItem('bobo_route_v2', JSON.stringify(stops)); }, [stops]);
+  useEffect(() => { localStorage.setItem('bobo_route_v3', JSON.stringify(stops)); }, [stops]);
 
   const confirmCurrent = () => setStops(prev => {
     const next = prev.map(s => ({ ...s }));

@@ -68,13 +68,13 @@
 
   /* ── day chips ── */
   .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 14px; }
-  .day { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 11px 0 9px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; transition: background .15s, border-color .15s; }
-  .day:active { transform: scale(.97); }
-  .day-s { font-size: 8.5px; letter-spacing: .02em; font-weight: 700; color: var(--muted); }
-  .day-n { font-family: 'Schibsted Grotesk', sans-serif; font-size: 17px; font-weight: 700; color: var(--ink); line-height: 1; letter-spacing: -.02em; }
+  .day { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 11px 0 9px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; transition: background .15s, border-color .15s; }
+  .day:active { transform: scale(.96); }
+  .day-s { font-size: 9.5px; letter-spacing: .04em; font-weight: 700; color: var(--muted); }
+  .day-n { font-family: 'Schibsted Grotesk', sans-serif; font-size: 18px; font-weight: 700; color: var(--ink); line-height: 1; letter-spacing: -.02em; }
   .day.on { background: var(--green); border-color: var(--green); }
   .day.on .day-s, .day.on .day-n { color: #fff; }
-  .day-dot { position: absolute; top: 6px; right: 6px; width: 5px; height: 5px; border-radius: 50%; background: var(--green); }
+  .day-dot { position: absolute; top: 7px; right: 7px; width: 5px; height: 5px; border-radius: 50%; background: var(--green); }
   .day.on .day-dot { background: #fff; }
 
   /* ── banners ── */
@@ -99,6 +99,10 @@
   .cat-list { display: flex; flex-direction: column; gap: 12px; }
 
   /* ── product row ── */
+  .thumb { position: relative; border: none; padding: 0; border-radius: 14px; overflow: hidden; flex-shrink: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; font-family: 'Schibsted Grotesk', sans-serif; font-weight: 700; letter-spacing: -.02em; transition: transform .12s; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb-cam { position: absolute; right: 3px; bottom: 3px; width: 16px; height: 16px; border-radius: 50%; background: rgba(20,30,20,.5); display: flex; align-items: center; justify-content: center; }
+  .thumb:active { transform: scale(.94); }
   .prow { background: var(--surface); border-radius: 20px; padding: 12px 14px; box-shadow: 0 2px 8px rgba(25,30,20,.04); transition: box-shadow .15s; }
   .prow.has { box-shadow: 0 4px 14px rgba(20,80,60,.09); outline: 1.5px solid #d6e3da; }
   .prow-main { display: flex; align-items: center; gap: 14px; }
@@ -167,6 +171,42 @@
   .set-label { flex: 1; font-size: 15px; color: var(--ink); font-weight: 500; }
   .signout { width: 100%; margin-top: 20px; padding: 16px; background: var(--surface); border: none; border-radius: 18px; color: #b4453a; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 2px 8px rgba(25,30,20,.04); }
 
+  /* ── owner dashboard ── */
+  .hero { background: var(--green); border-radius: 24px; padding: 22px; color: #f3f8f4; margin-top: 4px; }
+  .hero-lab { font-size: 13px; opacity: .82; font-weight: 600; letter-spacing: .01em; }
+  .hero-val { font-family: 'Schibsted Grotesk', sans-serif; font-size: 44px; font-weight: 700; letter-spacing: -.035em; margin-top: 7px; line-height: 1; }
+  .hero-row { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .hero-delta { background: rgba(255,255,255,.16); color: #eafff3; font-size: 12.5px; font-weight: 700; padding: 4px 11px; border-radius: 999px; }
+  .hero-sub { font-size: 13px; opacity: .86; }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin-top: 12px; }
+  .stat { background: var(--surface); border-radius: 18px; padding: 15px 16px; box-shadow: 0 2px 8px rgba(25,30,20,.04); }
+  .stat-val { font-family: 'Schibsted Grotesk', sans-serif; font-size: 26px; font-weight: 700; color: var(--ink); letter-spacing: -.02em; line-height: 1; }
+  .stat-val.warn { color: #b4742a; }
+  .stat-lab { font-size: 12.5px; color: var(--muted); margin-top: 6px; font-weight: 500; }
+  .sec-hd { display: flex; align-items: baseline; justify-content: space-between; margin: 26px 4px 13px; }
+  .sec-title { font-size: 12px; letter-spacing: .09em; text-transform: uppercase; font-weight: 700; color: var(--ink-2); }
+  .sec-link { font-size: 12.5px; color: var(--green); font-weight: 600; cursor: pointer; }
+  .chart { background: var(--surface); border-radius: 20px; padding: 18px 16px 13px; box-shadow: 0 2px 8px rgba(25,30,20,.04); }
+  .bars { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; height: 112px; }
+  .bcol { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; justify-content: flex-end; }
+  .bar { width: 100%; min-height: 6px; background: var(--mint); border-radius: 7px 7px 4px 4px; transition: height .35s ease; }
+  .bcol.today .bar { background: var(--green); }
+  .bday { font-size: 10px; color: var(--muted); font-weight: 600; }
+  .bcol.today .bday { color: var(--green); }
+  .prod { background: var(--surface); border-radius: 18px; padding: 11px 14px; box-shadow: 0 2px 8px rgba(25,30,20,.04); display: flex; align-items: center; gap: 13px; }
+  .prod-mid { flex: 1; min-width: 0; }
+  .prod-name { font-size: 14.5px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .prod-bar { height: 7px; background: var(--mint-soft); border-radius: 6px; margin-top: 8px; overflow: hidden; }
+  .prod-fill { height: 100%; background: var(--green); border-radius: 6px; }
+  .prod-qty { font-size: 16px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; flex-shrink: 0; white-space: nowrap; }
+  .loc-row { background: var(--surface); border-radius: 18px; padding: 14px 16px; box-shadow: 0 2px 8px rgba(25,30,20,.04); display: flex; align-items: center; gap: 13px; }
+  .loc-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .loc-mid { flex: 1; min-width: 0; }
+  .loc-name { font-size: 15px; font-weight: 700; color: var(--ink); }
+  .loc-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .loc-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+  .loc-items { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+
   /* ── courier stop cards ── */
   .scard { background: var(--surface); border-radius: 20px; padding: 16px 17px; box-shadow: 0 2px 8px rgba(25,30,20,.04); transition: box-shadow .15s; }
   .scard.now { outline: 1.5px solid var(--green); box-shadow: 0 5px 18px rgba(20,80,60,.13); }
@@ -178,7 +218,7 @@
   .scard-txt { flex: 1; min-width: 0; }
   .scard-name { font-size: 16px; font-weight: 700; color: var(--ink); }
   .scard-addr { font-size: 13px; color: var(--muted); margin-top: 2px; }
-  .scard-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 14px; padding-top: 13px; border-top: 1px dashed var(--line); font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+  .scard-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 14px; padding-top: 13px; border-top: 1px dashed var(--line); font-size: 12px; color: var(--muted); white-space: nowrap; }
   .scard-meta > span:first-child { overflow: hidden; text-overflow: ellipsis; }
   .meta-proof { display: flex; align-items: center; gap: 6px; color: #21503b; font-weight: 500; }
   .meta-open { color: var(--green); font-weight: 600; cursor: pointer; }
@@ -628,19 +668,6 @@ const CATALOG = [
   mk('ret_sourd',  'Retail Sourdough',            'pastry', 4.60, 'item', { short: 'Ret. Sourdough' }),
 ];
 
-
-// product thumbnails — emoji imagery on the category-tinted tile
-const CAT_EMOJI = { bread: '🍞', smoked: '🥩', pastry: '🥐' };
-const PRODUCT_EMOJI = {
-  sourdough: '🍞', focaccia: '🫓', burgerbun: '🍔',
-  s_lamb: '🍖', s_brisket: '🥩', s_chicken: '🍗', h_bacon: '🥓', h_sausage: '🌭', pickled: '🥒',
-  cbun_plain: '🧁', rasp_choco: '🍓', cbun_pist: '🧁', cbun_apple: '🍏',
-  alm_crois: '🥐', pist_pain: '🥐', dark_crois: '🥐', croissant: '🥐', pain_choc: '🥐',
-  pista_susie: '🥐', the_bow: '🥨', brownie: '🍫', pain_raisin: '🥐', apr_danish: '🥮',
-  walnut_ck: '🍪', choco_ck: '🍪', honey_cake: '🍰', toffee_cake: '🍰', snicker: '🍩',
-  apple_tart: '🥧', ret_focac: '🫓', ret_sourd: '🍞',
-};
-
 const CATALOG_BY_ID = Object.fromEntries(CATALOG.map(i => [i.id, i]));
 const CAT_ORDER = ['bread', 'smoked', 'pastry'];
 
@@ -650,9 +677,28 @@ const DAYS = [
   { id: 'wed', short: 'WED', long: 'Wednesday', date: 4 },
   { id: 'thu', short: 'THU', long: 'Thursday',  date: 5 },
   { id: 'fri', short: 'FRI', long: 'Friday',    date: 6 },
-  { id: 'sat', short: 'SAT', long: 'Saturday',  date: 7 },
-  { id: 'sun', short: 'SUN', long: 'Sunday',    date: 8 },
+  { id: 'sat', short: 'SAT', long: 'Saturday',  date: 7, weekend: true },
+  { id: 'sun', short: 'SUN', long: 'Sunday',    date: 8, weekend: true },
 ];
+
+// Real product photography (Unsplash, verified-loading IDs)
+const UNSPLASH = {
+  sourdough: '1586444248902-2f64eddc13df', focaccia: '1509440159596-0249088772ff', burgerbun: '1598373182133-52452f7691ef',
+  s_lamb: '1432139555190-58524dae6a55', s_brisket: '1544025162-d76694265947', s_chicken: '1607116667981-ff148a14e975',
+  h_bacon: '1528607929212-2636ec44253e', h_sausage: '1607116667981-ff148a14e975', pickled: '1589010588553-46e8e7c21788',
+  cbun_plain: '1612203985729-70726954388c', rasp_choco: '1565958011703-44f9829ba187', cbun_pist: '1612203985729-70726954388c',
+  cbun_apple: '1612203985729-70726954388c', alm_crois: '1623334044303-241021148842', pist_pain: '1530610476181-d83430b64dcd',
+  dark_crois: '1623334044303-241021148842', croissant: '1623334044303-241021148842', pain_choc: '1530610476181-d83430b64dcd',
+  pista_susie: '1551024601-bec78aea704b', the_bow: '1571115177098-24ec42ed204d', brownie: '1590080875515-8a3a8dc5735e',
+  pain_raisin: '1530610476181-d83430b64dcd', apr_danish: '1623334044303-241021148842', walnut_ck: '1558961363-fa8fdf82db35',
+  choco_ck: '1583743089695-4b816a340f82', honey_cake: '1571115177098-24ec42ed204d', toffee_cake: '1606890737304-57a1ca8a5b62',
+  snicker: '1590080875515-8a3a8dc5735e', apple_tart: '1551024601-bec78aea704b', ret_focac: '1509440159596-0249088772ff',
+  ret_sourd: '1586444248902-2f64eddc13df',
+};
+const photoUrl = (item, px = 150) => {
+  const id = UNSPLASH[item.id]; if (!id) return null;
+  return 'https://images.unsplash.com/photo-' + id + '?w=' + px + '&h=' + px + '&fit=crop&q=72';
+};
 
 // Seed: Monday draft from the bakery (matches the reference)
 const SEED_ORDER = {
@@ -661,8 +707,8 @@ const SEED_ORDER = {
   wed: { croissant: 22, pain_choc: 14, s_chicken: 3 },
   thu: { croissant: 18, pain_choc: 12 },
   fri: { croissant: 30, pain_choc: 20, honey_cake: 4, s_lamb: 4 },
-  sat: { croissant: 26, pain_choc: 18, ret_focac: 8, ret_sourd: 6, choco_ck: 10 },
-  sun: { croissant: 24, pain_choc: 16, honey_cake: 3, brownie: 8 },
+  sat: { croissant: 40, pain_choc: 28, alm_crois: 16, rasp_choco: 12, sourdough: 10, s_brisket: 4, honey_cake: 6 },
+  sun: { croissant: 36, pain_choc: 24, apr_danish: 12, choco_ck: 14, ret_sourd: 8, s_lamb: 3 },
 };
 const SEED_NOTES = { mon_pickled: 'Cornichons + pink onions' };
 
@@ -680,7 +726,7 @@ const fmtQty = (item, v) => item.unit === 'kg' ? (v % 1 === 0 ? v + ' kg' : v.to
 
 Object.assign(window, {
   LOCATIONS, CATS, CATALOG, CATALOG_BY_ID, CAT_ORDER, DAYS,
-  SEED_ORDER, SEED_NOTES, ROUTE, fmtGBP, fmtQty, CAT_EMOJI, PRODUCT_EMOJI,
+  SEED_ORDER, SEED_NOTES, ROUTE, fmtGBP, fmtQty, UNSPLASH, photoUrl,
 });
 
 </script>
@@ -734,17 +780,53 @@ function Stepper({ item, value, onChange }) {
   );
 }
 
-// Placeholder product thumbnail — tinted tile + serif initial (no fake imagery)
-function Thumb({ item, size = 44 }) {
+// Product thumbnail — tap to upload a real photo; persists (downscaled) in localStorage.
+const PROD_IMG_KEY = 'bobo_prod_imgs_v2';
+function loadImgs() { try { return JSON.parse(localStorage.getItem(PROD_IMG_KEY)) || {}; } catch (e) { return {}; } }
+function saveImgs(o) { localStorage.setItem(PROD_IMG_KEY, JSON.stringify(o)); window.dispatchEvent(new Event('bobo-imgs')); }
+
+function Thumb({ item, size = 46 }) {
   const c = CATS[item.cat];
-  const emoji = (PRODUCT_EMOJI && PRODUCT_EMOJI[item.id]) || CAT_EMOJI[item.cat] || '🥐';
+  const [img, setImg] = useState(() => loadImgs()[item.id] || null);
+  const inputRef = useRef(null);
+  useEffect(() => {
+    const h = () => setImg(loadImgs()[item.id] || null);
+    window.addEventListener('bobo-imgs', h);
+    return () => window.removeEventListener('bobo-imgs', h);
+  }, [item.id]);
+
+  const pick = (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const im = new Image();
+      im.onload = () => {
+        const max = 180;
+        const scale = Math.min(1, max / Math.max(im.width, im.height));
+        const w = Math.round(im.width * scale), hgt = Math.round(im.height * scale);
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = hgt;
+        cv.getContext('2d').drawImage(im, 0, 0, w, hgt);
+        const data = cv.toDataURL('image/jpeg', 0.82);
+        const all = loadImgs(); all[item.id] = data;
+        try { saveImgs(all); setImg(data); } catch (err) { alert('Storage full — remove a photo or two.'); }
+      };
+      im.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const initial = item.short.replace(/[^A-Za-z]/, '').charAt(0).toUpperCase() || 'B';
+  const src = img || photoUrl(item);
   return (
-    <div style={{
-      width: size, height: size, borderRadius: 13, flexShrink: 0,
-      background: c.tile,
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-      fontSize: size * 0.52, lineHeight: 1,
-    }}>{emoji}</div>
+    <button type="button" className="thumb" aria-label={'Upload photo for ' + item.short}
+      style={{ width: size, height: size, background: src ? '#fff' : c.tile, color: c.ink }}
+      onClick={() => inputRef.current && inputRef.current.click()}>
+      {src ? <img src={src} alt="" loading="lazy" /> : <span style={{ fontSize: size * 0.46 }}>{initial}</span>}
+      <span className="thumb-cam"><Icon name="camera" size={11} sw={2} stroke="#fff" /></span>
+      <input ref={inputRef} type="file" accept="image/*" onChange={pick} style={{ display: 'none' }} />
+    </button>
   );
 }
 
@@ -793,12 +875,12 @@ const CAFE_TABS = [
 function useCafeState() {
   const [data, setData] = useState(() => {
     try {
-      const s = JSON.parse(localStorage.getItem('bobo_cafe_v2'));
+      const s = JSON.parse(localStorage.getItem('bobo_cafe_v3'));
       if (s) return s;
     } catch (e) {}
     return { order: SEED_ORDER, notes: SEED_NOTES, confirmed: false };
   });
-  useEffect(() => { localStorage.setItem('bobo_cafe_v2', JSON.stringify(data)); }, [data]);
+  useEffect(() => { localStorage.setItem('bobo_cafe_v3', JSON.stringify(data)); }, [data]);
 
   const qty = (day, id) => (data.order[day] && data.order[day][id]) || 0;
   const setQty = (day, id, v) => setData(d => {
@@ -1089,10 +1171,10 @@ const STOP_LINES = {
 
 function useRouteState() {
   const [stops, setStops] = useState(() => {
-    try { const s = JSON.parse(localStorage.getItem('bobo_route_v2')); if (s) return s; } catch (e) {}
+    try { const s = JSON.parse(localStorage.getItem('bobo_route_v3')); if (s) return s; } catch (e) {}
     return ROUTE.map(r => ({ ...r }));
   });
-  useEffect(() => { localStorage.setItem('bobo_route_v2', JSON.stringify(stops)); }, [stops]);
+  useEffect(() => { localStorage.setItem('bobo_route_v3', JSON.stringify(stops)); }, [stops]);
 
   const confirmCurrent = () => setStops(prev => {
     const next = prev.map(s => ({ ...s }));
@@ -1270,6 +1352,245 @@ window.CourierApp = CourierApp;
 
 </script>
 
+<script type="text/babel" data-from="dashboard.jsx">
+// ─────────────────────────────────────────────────────────────
+// BOBO — Owner / HQ dashboard app
+// ─────────────────────────────────────────────────────────────
+const OWNER_TABS = [
+  { id: 'overview', label: 'Overview', icon: 'home' },
+  { id: 'locations', label: 'Locations', icon: 'pin' },
+  { id: 'production', label: 'Production', icon: 'box' },
+  { id: 'me', label: 'Me', icon: 'user' },
+];
+
+const LOC_NAME = Object.fromEntries(LOCATIONS.map(l => [l.id, l]));
+
+// today's per-location order status (£ sums to hero total)
+const LOC_STATUS = [
+  { id: 'stratford',  items: 64, value: 256.10, status: 'confirmed' },
+  { id: 'shoreditch', items: 57, value: 228.40, status: 'confirmed' },
+  { id: 'clapham',    items: 48, value: 198.50, status: 'confirmed' },
+  { id: 'stalbans',   items: 41, value: 176.80, status: 'confirmed' },
+  { id: 'wanstead',   items: 38, value: 164.20, status: 'draft' },
+  { id: 'swoodford',  items: 33, value: 141.30, status: 'confirmed' },
+  { id: 'chigwell',   items: 29, value: 122.60, status: 'draft' },
+];
+
+// aggregated production for today (across all locations)
+const PRODUCTION = [
+  ['croissant', 218], ['pain_choc', 156], ['choco_ck', 96], ['alm_crois', 64],
+  ['brownie', 40], ['rasp_choco', 36], ['apr_danish', 28], ['honey_cake', 9],
+  ['burgerbun', 60], ['sourdough', 48], ['focaccia', 22],
+  ['s_chicken', 9], ['s_brisket', 14], ['s_lamb', 6], ['h_bacon', 5], ['pickled', 6],
+];
+
+const WEEK_REV = [
+  ['Mon', 1288, true], ['Tue', 1140], ['Wed', 1320], ['Thu', 1180],
+  ['Fri', 1610], ['Sat', 2240], ['Sun', 1980],
+];
+
+const dashTotals = () => {
+  const value = LOC_STATUS.reduce((a, b) => a + b.value, 0);
+  const items = LOC_STATUS.reduce((a, b) => a + b.items, 0);
+  const confirmed = LOC_STATUS.filter(l => l.status === 'confirmed').length;
+  const drafts = LOC_STATUS.filter(l => l.status === 'draft').length;
+  return { value, items, confirmed, drafts };
+};
+const qtyText = (id, qty) => CATALOG_BY_ID[id].unit === 'kg' ? qty + ' kg' : String(qty);
+
+function StatTile({ val, lab, warn }) {
+  return (
+    <div className="stat">
+      <div className={'stat-val' + (warn ? ' warn' : '')}>{val}</div>
+      <div className="stat-lab">{lab}</div>
+    </div>
+  );
+}
+
+function OverviewScreen({ onNav }) {
+  const t = dashTotals();
+  const maxRev = Math.max(...WEEK_REV.map(r => r[1]));
+  const topBakes = PRODUCTION.filter(([id]) => CATALOG_BY_ID[id].unit === 'item').slice(0, 5);
+  const maxBake = Math.max(...topBakes.map(b => b[1]));
+  const topLocs = LOC_STATUS.slice(0, 4);
+
+  return (
+    <div className="screen">
+      <div className="hd-scroll">
+        <header className="hd"><div className="eyebrow">BOBO HQ · Owner</div><h1 className="display">Today</h1></header>
+
+        <div className="hero">
+          <div className="hero-lab">Orders today · across 7 locations</div>
+          <div className="hero-val">{fmtGBP(t.value)}</div>
+          <div className="hero-row">
+            <span className="hero-delta">▲ 12% vs last Mon</span>
+            <span className="hero-sub">{t.items} items to fulfil</span>
+          </div>
+        </div>
+
+        <div className="stat-grid">
+          <StatTile val={t.items} lab="Items to make today" />
+          <StatTile val={t.confirmed + '/7'} lab="Locations confirmed" />
+          <StatTile val="2/5" lab="Delivery stops done" />
+          <StatTile val={t.drafts} lab="Drafts still open" warn={t.drafts > 0} />
+        </div>
+
+        <div className="sec-hd"><span className="sec-title">This week · revenue</span><span className="sec-link">{fmtGBP(WEEK_REV.reduce((a, b) => a + b[1], 0))}</span></div>
+        <div className="chart">
+          <div className="bars">
+            {WEEK_REV.map(([d, v, today]) => (
+              <div key={d} className={'bcol' + (today ? ' today' : '')}>
+                <div className="bar" style={{ height: (v / maxRev * 100) + '%' }} />
+                <div className="bday">{d}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="sec-hd"><span className="sec-title">Top bakes today</span><span className="sec-link" onClick={() => onNav('production')}>See all</span></div>
+        <div className="cat-list">
+          {topBakes.map(([id, qty]) => {
+            const item = CATALOG_BY_ID[id];
+            return (
+              <div key={id} className="prod">
+                <Thumb item={item} size={42} />
+                <div className="prod-mid">
+                  <div className="prod-name">{item.short}</div>
+                  <div className="prod-bar"><div className="prod-fill" style={{ width: (qty / maxBake * 100) + '%' }} /></div>
+                </div>
+                <div className="prod-qty">{qty}</div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="sec-hd"><span className="sec-title">Locations</span><span className="sec-link" onClick={() => onNav('locations')}>See all 7</span></div>
+        <div className="cat-list">
+          {topLocs.map(l => <LocRow key={l.id} l={l} />)}
+        </div>
+        <div style={{ height: 12 }} />
+      </div>
+    </div>
+  );
+}
+
+function LocRow({ l }) {
+  const loc = LOC_NAME[l.id];
+  return (
+    <div className="loc-row">
+      <span className="loc-dot" style={{ background: l.status === 'confirmed' ? 'var(--sage)' : '#c79433' }} />
+      <div className="loc-mid">
+        <div className="loc-name">BOBO {loc.name}</div>
+        <div className="loc-sub">{loc.addr}</div>
+      </div>
+      <div className="loc-right">
+        <div className="loc-items">{l.items} items</div>
+        <StatusPill kind={l.status === 'confirmed' ? 'confirmed' : 'draft'} />
+      </div>
+    </div>
+  );
+}
+
+function LocationsScreen() {
+  const t = dashTotals();
+  return (
+    <div className="screen">
+      <div className="hd-scroll">
+        <header className="hd"><div className="eyebrow">BOBO HQ · Owner</div><h1 className="display">Locations</h1></header>
+        <div className="banner ok" style={{ marginTop: 4 }}>
+          <span className="bnr-ic"><Icon name="pin" size={15} sw={1.8} stroke="#14503c" /></span>
+          <div><strong>{t.confirmed} of 7 confirmed.</strong> {t.drafts} still on draft — they reopen if edited.</div>
+        </div>
+        <div className="cat-list" style={{ marginTop: 16 }}>
+          {LOC_STATUS.map(l => <LocRow key={l.id} l={l} />)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ProductionScreen() {
+  const groups = [
+    { from: 'bakery', label: 'Bakery · pastry & bread' },
+    { from: 'kitchen', label: 'Kitchen · smoked & prep' },
+  ];
+  return (
+    <div className="screen">
+      <div className="hd-scroll">
+        <header className="hd"><div className="eyebrow">BOBO HQ · Owner</div><h1 className="display">Production</h1></header>
+        <div className="banner ok" style={{ marginTop: 4 }}>
+          <span className="bnr-ic"><Icon name="box" size={15} sw={1.8} stroke="#14503c" /></span>
+          <div><strong>Today's make list.</strong> Everything 7 locations need, aggregated.</div>
+        </div>
+        {groups.map(g => {
+          const rows = PRODUCTION.filter(([id]) => CATS[CATALOG_BY_ID[id].cat].from === g.from);
+          return (
+            <section key={g.from} className="cat">
+              <div className="cat-hd"><span className="cat-name">{g.label}</span><span className="cat-from">{rows.length} lines</span></div>
+              <div className="cat-list">
+                {rows.map(([id, qty]) => {
+                  const item = CATALOG_BY_ID[id];
+                  return (
+                    <div key={id} className="prod">
+                      <Thumb item={item} size={42} />
+                      <div className="prod-mid"><div className="prod-name">{item.short}</div><div className="prod-sub" style={{ fontSize: 12.5, color: 'var(--muted)', marginTop: 2 }}>{item.unit === 'kg' ? 'per kg' : 'per item'}</div></div>
+                      <div className="prod-qty">{qtyText(id, qty)}</div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
+        <div style={{ height: 12 }} />
+      </div>
+    </div>
+  );
+}
+
+function OwnerMe() {
+  return (
+    <div className="screen">
+      <div className="hd-scroll">
+        <header className="hd"><div className="eyebrow">BOBO HQ · Owner</div><h1 className="display">Me</h1></header>
+        <div className="profile">
+          <div className="profile-av">HQ</div>
+          <div><div className="profile-name">BOBO HQ</div><div className="profile-sub">Owner · 7 locations · 1 kitchen · 1 bakery</div></div>
+        </div>
+        <div className="settings">
+          {[['invoice', 'Reports & exports'], ['box', 'Catalog & pricing'], ['pin', 'Locations & teams'], ['bell', 'Alerts'], ['user', 'Account']].map(([ic, l], i, a) => (
+            <button key={l} className={'set-row' + (i === a.length - 1 ? ' last' : '')}>
+              <span className="set-ic"><Icon name={ic} size={19} sw={1.8} stroke="#14503c" /></span>
+              <span className="set-label">{l}</span>
+              <Icon name="chevR" size={16} sw={2} stroke="#b9bdb2" />
+            </button>
+          ))}
+        </div>
+        <button className="signout">Sign out</button>
+      </div>
+    </div>
+  );
+}
+
+function OwnerApp() {
+  const [tab, setTab] = useState('overview');
+  return (
+    <div className="app">
+      <div className="app-body">
+        {tab === 'overview' && <OverviewScreen onNav={setTab} />}
+        {tab === 'locations' && <LocationsScreen />}
+        {tab === 'production' && <ProductionScreen />}
+        {tab === 'me' && <OwnerMe />}
+      </div>
+      <BottomTabs tabs={OWNER_TABS} active={tab} onChange={setTab} />
+    </div>
+  );
+}
+
+window.OwnerApp = OwnerApp;
+
+</script>
+
 <script type="text/babel" data-from="app.jsx">
 // ─────────────────────────────────────────────────────────────
 // BOBO — stage: both apps live, side by side, in iOS frames
@@ -1281,11 +1602,15 @@ function Stage() {
         <div className="page-eyebrow">BOBO · Ordering &amp; Delivery</div>
         <h1 className="page-title">One bakery. Seven cafés. One app.</h1>
         <p className="page-sub">
-          Locations place a weekly order from the production kitchen and the bakery; couriers run the
-          morning route with photo proof. Both prototypes below are live — tap around.
+          Owners see the whole operation at a glance; locations place a weekly order from the kitchen and
+          bakery; couriers run the morning route with photo proof. All three prototypes below are live — tap around.
         </p>
       </div>
       <div className="phones">
+        <div className="phone-wrap">
+          <IOSDevice><OwnerApp /></IOSDevice>
+          <div className="cap-role">Owner · Dashboard</div>
+        </div>
         <div className="phone-wrap">
           <IOSDevice><CafeApp /></IOSDevice>
           <div className="cap-role">Location · Café</div>

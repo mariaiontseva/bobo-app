@@ -65,19 +65,6 @@ const CATALOG = [
   mk('ret_sourd',  'Retail Sourdough',            'pastry', 4.60, 'item', { short: 'Ret. Sourdough' }),
 ];
 
-
-// product thumbnails — emoji imagery on the category-tinted tile
-const CAT_EMOJI = { bread: '🍞', smoked: '🥩', pastry: '🥐' };
-const PRODUCT_EMOJI = {
-  sourdough: '🍞', focaccia: '🫓', burgerbun: '🍔',
-  s_lamb: '🍖', s_brisket: '🥩', s_chicken: '🍗', h_bacon: '🥓', h_sausage: '🌭', pickled: '🥒',
-  cbun_plain: '🧁', rasp_choco: '🍓', cbun_pist: '🧁', cbun_apple: '🍏',
-  alm_crois: '🥐', pist_pain: '🥐', dark_crois: '🥐', croissant: '🥐', pain_choc: '🥐',
-  pista_susie: '🥐', the_bow: '🥨', brownie: '🍫', pain_raisin: '🥐', apr_danish: '🥮',
-  walnut_ck: '🍪', choco_ck: '🍪', honey_cake: '🍰', toffee_cake: '🍰', snicker: '🍩',
-  apple_tart: '🥧', ret_focac: '🫓', ret_sourd: '🍞',
-};
-
 const CATALOG_BY_ID = Object.fromEntries(CATALOG.map(i => [i.id, i]));
 const CAT_ORDER = ['bread', 'smoked', 'pastry'];
 
@@ -87,9 +74,28 @@ const DAYS = [
   { id: 'wed', short: 'WED', long: 'Wednesday', date: 4 },
   { id: 'thu', short: 'THU', long: 'Thursday',  date: 5 },
   { id: 'fri', short: 'FRI', long: 'Friday',    date: 6 },
-  { id: 'sat', short: 'SAT', long: 'Saturday',  date: 7 },
-  { id: 'sun', short: 'SUN', long: 'Sunday',    date: 8 },
+  { id: 'sat', short: 'SAT', long: 'Saturday',  date: 7, weekend: true },
+  { id: 'sun', short: 'SUN', long: 'Sunday',    date: 8, weekend: true },
 ];
+
+// Real product photography (Unsplash, verified-loading IDs)
+const UNSPLASH = {
+  sourdough: '1586444248902-2f64eddc13df', focaccia: '1509440159596-0249088772ff', burgerbun: '1598373182133-52452f7691ef',
+  s_lamb: '1432139555190-58524dae6a55', s_brisket: '1544025162-d76694265947', s_chicken: '1607116667981-ff148a14e975',
+  h_bacon: '1528607929212-2636ec44253e', h_sausage: '1607116667981-ff148a14e975', pickled: '1589010588553-46e8e7c21788',
+  cbun_plain: '1612203985729-70726954388c', rasp_choco: '1565958011703-44f9829ba187', cbun_pist: '1612203985729-70726954388c',
+  cbun_apple: '1612203985729-70726954388c', alm_crois: '1623334044303-241021148842', pist_pain: '1530610476181-d83430b64dcd',
+  dark_crois: '1623334044303-241021148842', croissant: '1623334044303-241021148842', pain_choc: '1530610476181-d83430b64dcd',
+  pista_susie: '1551024601-bec78aea704b', the_bow: '1571115177098-24ec42ed204d', brownie: '1590080875515-8a3a8dc5735e',
+  pain_raisin: '1530610476181-d83430b64dcd', apr_danish: '1623334044303-241021148842', walnut_ck: '1558961363-fa8fdf82db35',
+  choco_ck: '1583743089695-4b816a340f82', honey_cake: '1571115177098-24ec42ed204d', toffee_cake: '1606890737304-57a1ca8a5b62',
+  snicker: '1590080875515-8a3a8dc5735e', apple_tart: '1551024601-bec78aea704b', ret_focac: '1509440159596-0249088772ff',
+  ret_sourd: '1586444248902-2f64eddc13df',
+};
+const photoUrl = (item, px = 150) => {
+  const id = UNSPLASH[item.id]; if (!id) return null;
+  return 'https://images.unsplash.com/photo-' + id + '?w=' + px + '&h=' + px + '&fit=crop&q=72';
+};
 
 // Seed: Monday draft from the bakery (matches the reference)
 const SEED_ORDER = {
@@ -98,8 +104,8 @@ const SEED_ORDER = {
   wed: { croissant: 22, pain_choc: 14, s_chicken: 3 },
   thu: { croissant: 18, pain_choc: 12 },
   fri: { croissant: 30, pain_choc: 20, honey_cake: 4, s_lamb: 4 },
-  sat: { croissant: 26, pain_choc: 18, ret_focac: 8, ret_sourd: 6, choco_ck: 10 },
-  sun: { croissant: 24, pain_choc: 16, honey_cake: 3, brownie: 8 },
+  sat: { croissant: 40, pain_choc: 28, alm_crois: 16, rasp_choco: 12, sourdough: 10, s_brisket: 4, honey_cake: 6 },
+  sun: { croissant: 36, pain_choc: 24, apr_danish: 12, choco_ck: 14, ret_sourd: 8, s_lamb: 3 },
 };
 const SEED_NOTES = { mon_pickled: 'Cornichons + pink onions' };
 
@@ -117,5 +123,5 @@ const fmtQty = (item, v) => item.unit === 'kg' ? (v % 1 === 0 ? v + ' kg' : v.to
 
 Object.assign(window, {
   LOCATIONS, CATS, CATALOG, CATALOG_BY_ID, CAT_ORDER, DAYS,
-  SEED_ORDER, SEED_NOTES, ROUTE, fmtGBP, fmtQty, CAT_EMOJI, PRODUCT_EMOJI,
+  SEED_ORDER, SEED_NOTES, ROUTE, fmtGBP, fmtQty, UNSPLASH, photoUrl,
 });
