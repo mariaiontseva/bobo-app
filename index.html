@@ -67,14 +67,14 @@
   .wk-label span { font-size: 12.5px; color: var(--muted); }
 
   /* ── day chips ── */
-  .days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 14px; }
-  .day { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 13px 0 11px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; transition: background .15s, border-color .15s; }
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 14px; }
+  .day { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 11px 0 9px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; transition: background .15s, border-color .15s; }
   .day:active { transform: scale(.97); }
-  .day-s { font-size: 10.5px; letter-spacing: .08em; font-weight: 700; color: var(--muted); }
-  .day-n { font-family: 'Schibsted Grotesk', sans-serif; font-size: 21px; font-weight: 700; color: var(--ink); line-height: 1; letter-spacing: -.02em; }
+  .day-s { font-size: 8.5px; letter-spacing: .02em; font-weight: 700; color: var(--muted); }
+  .day-n { font-family: 'Schibsted Grotesk', sans-serif; font-size: 17px; font-weight: 700; color: var(--ink); line-height: 1; letter-spacing: -.02em; }
   .day.on { background: var(--green); border-color: var(--green); }
   .day.on .day-s, .day.on .day-n { color: #fff; }
-  .day-dot { position: absolute; top: 9px; right: 10px; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+  .day-dot { position: absolute; top: 6px; right: 6px; width: 5px; height: 5px; border-radius: 50%; background: var(--green); }
   .day.on .day-dot { background: #fff; }
 
   /* ── banners ── */
@@ -208,7 +208,7 @@
   <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
   <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
   <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
-<script type="text/babel" data-presets="react" data-from="ios-frame.jsx">
+<script type="text/babel" data-from="ios-frame.jsx">
 
 /* BEGIN USAGE */
 // iOS.jsx — Simplified iOS 26 (Liquid Glass) device frame
@@ -560,7 +560,7 @@ Object.assign(window, {
 
 </script>
 
-<script type="text/babel" data-presets="react" data-from="data.jsx">
+<script type="text/babel" data-from="data.jsx">
 // ─────────────────────────────────────────────────────────────
 // BOBO — data model: locations, catalog, seed orders, courier route
 // ─────────────────────────────────────────────────────────────
@@ -628,6 +628,19 @@ const CATALOG = [
   mk('ret_sourd',  'Retail Sourdough',            'pastry', 4.60, 'item', { short: 'Ret. Sourdough' }),
 ];
 
+
+// product thumbnails — emoji imagery on the category-tinted tile
+const CAT_EMOJI = { bread: '🍞', smoked: '🥩', pastry: '🥐' };
+const PRODUCT_EMOJI = {
+  sourdough: '🍞', focaccia: '🫓', burgerbun: '🍔',
+  s_lamb: '🍖', s_brisket: '🥩', s_chicken: '🍗', h_bacon: '🥓', h_sausage: '🌭', pickled: '🥒',
+  cbun_plain: '🧁', rasp_choco: '🍓', cbun_pist: '🧁', cbun_apple: '🍏',
+  alm_crois: '🥐', pist_pain: '🥐', dark_crois: '🥐', croissant: '🥐', pain_choc: '🥐',
+  pista_susie: '🥐', the_bow: '🥨', brownie: '🍫', pain_raisin: '🥐', apr_danish: '🥮',
+  walnut_ck: '🍪', choco_ck: '🍪', honey_cake: '🍰', toffee_cake: '🍰', snicker: '🍩',
+  apple_tart: '🥧', ret_focac: '🫓', ret_sourd: '🍞',
+};
+
 const CATALOG_BY_ID = Object.fromEntries(CATALOG.map(i => [i.id, i]));
 const CAT_ORDER = ['bread', 'smoked', 'pastry'];
 
@@ -637,6 +650,8 @@ const DAYS = [
   { id: 'wed', short: 'WED', long: 'Wednesday', date: 4 },
   { id: 'thu', short: 'THU', long: 'Thursday',  date: 5 },
   { id: 'fri', short: 'FRI', long: 'Friday',    date: 6 },
+  { id: 'sat', short: 'SAT', long: 'Saturday',  date: 7 },
+  { id: 'sun', short: 'SUN', long: 'Sunday',    date: 8 },
 ];
 
 // Seed: Monday draft from the bakery (matches the reference)
@@ -646,6 +661,8 @@ const SEED_ORDER = {
   wed: { croissant: 22, pain_choc: 14, s_chicken: 3 },
   thu: { croissant: 18, pain_choc: 12 },
   fri: { croissant: 30, pain_choc: 20, honey_cake: 4, s_lamb: 4 },
+  sat: { croissant: 26, pain_choc: 18, ret_focac: 8, ret_sourd: 6, choco_ck: 10 },
+  sun: { croissant: 24, pain_choc: 16, honey_cake: 3, brownie: 8 },
 };
 const SEED_NOTES = { mon_pickled: 'Cornichons + pink onions' };
 
@@ -663,12 +680,12 @@ const fmtQty = (item, v) => item.unit === 'kg' ? (v % 1 === 0 ? v + ' kg' : v.to
 
 Object.assign(window, {
   LOCATIONS, CATS, CATALOG, CATALOG_BY_ID, CAT_ORDER, DAYS,
-  SEED_ORDER, SEED_NOTES, ROUTE, fmtGBP, fmtQty,
+  SEED_ORDER, SEED_NOTES, ROUTE, fmtGBP, fmtQty, CAT_EMOJI, PRODUCT_EMOJI,
 });
 
 </script>
 
-<script type="text/babel" data-presets="react" data-from="ui.jsx">
+<script type="text/babel" data-from="ui.jsx">
 // ─────────────────────────────────────────────────────────────
 // BOBO — shared UI primitives + line icons
 // ─────────────────────────────────────────────────────────────
@@ -720,15 +737,14 @@ function Stepper({ item, value, onChange }) {
 // Placeholder product thumbnail — tinted tile + serif initial (no fake imagery)
 function Thumb({ item, size = 44 }) {
   const c = CATS[item.cat];
-  const initial = item.short.replace(/[^A-Za-z]/, '').charAt(0).toUpperCase() || 'B';
+  const emoji = (PRODUCT_EMOJI && PRODUCT_EMOJI[item.id]) || CAT_EMOJI[item.cat] || '🥐';
   return (
     <div style={{
       width: size, height: size, borderRadius: 13, flexShrink: 0,
-      background: c.tile, color: c.ink,
+      background: c.tile,
       display: 'flex', alignItems: 'center', justifyContent: 'center',
-      fontFamily: 'Newsreader, serif', fontSize: size * 0.46, fontWeight: 500,
-      letterSpacing: '-0.02em',
-    }}>{initial}</div>
+      fontSize: size * 0.52, lineHeight: 1,
+    }}>{emoji}</div>
   );
 }
 
@@ -763,7 +779,7 @@ Object.assign(window, { Icon, Stepper, Thumb, StatusPill, BottomTabs });
 
 </script>
 
-<script type="text/babel" data-presets="react" data-from="cafe.jsx">
+<script type="text/babel" data-from="cafe.jsx">
 // ─────────────────────────────────────────────────────────────
 // BOBO — Café / Location app
 // ─────────────────────────────────────────────────────────────
@@ -1051,7 +1067,7 @@ window.CafeApp = CafeApp;
 
 </script>
 
-<script type="text/babel" data-presets="react" data-from="courier.jsx">
+<script type="text/babel" data-from="courier.jsx">
 // ─────────────────────────────────────────────────────────────
 // BOBO — Courier app
 // ─────────────────────────────────────────────────────────────
@@ -1254,7 +1270,7 @@ window.CourierApp = CourierApp;
 
 </script>
 
-<script type="text/babel" data-presets="react" data-from="app.jsx">
+<script type="text/babel" data-from="app.jsx">
 // ─────────────────────────────────────────────────────────────
 // BOBO — stage: both apps live, side by side, in iOS frames
 // ─────────────────────────────────────────────────────────────
