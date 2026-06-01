@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOBO — Mobile · Mint direction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#13241d;            /* deep green-slate text */
+    --ink-2:#3c5249;
+    --muted:#7a8c83;
+    --line:#e3ece6;
+    --paper:#ffffff;
+    --canvas:#eef3ef;          /* off-white mint canvas */
+    --mint-50:#f1f8f3;
+    --mint-100:#dcefe4;
+    --mint-200:#bfe2cf;
+    --mint-300:#94cdb0;
+    --teal:#1f6f5c;            /* primary action */
+    --teal-deep:#16574a;
+    --teal-ink:#0e3a30;
+    --amber:#bd7a2c;           /* status accent, used sparingly */
+    --amber-soft:#f6ecd9;
+    --shadow: 0 22px 50px -28px rgba(16,58,48,.55);
+    --shadow-soft: 0 8px 24px -16px rgba(16,58,48,.45);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:"Hanken Grotesk",system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 600px at 12% -8%, #d7ecdf 0%, rgba(215,236,223,0) 55%),
+      radial-gradient(900px 700px at 105% 8%, #cfe7da 0%, rgba(207,231,218,0) 50%),
+      var(--canvas);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{ /* grain */
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.45;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+  }
+  .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:54px 28px 80px}
+
+  /* ---- header / brief ---- */
+  .brief{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:28px;margin-bottom:46px}
+  .mark{display:flex;align-items:center;gap:13px;margin-bottom:18px}
+  .glyph{width:42px;height:42px;border-radius:13px;background:linear-gradient(150deg,var(--teal) 0%,var(--teal-deep) 100%);
+    display:grid;place-items:center;color:#eafaf1;font-family:"Fraunces",serif;font-weight:600;font-size:22px;box-shadow:var(--shadow-soft)}
+  .wordmark{font-family:"Fraunces",serif;font-weight:600;letter-spacing:.12em;font-size:17px;color:var(--teal-ink)}
+  h1{font-family:"Fraunces",serif;font-weight:500;font-size:clamp(34px,5vw,56px);line-height:1.02;margin:0 0 14px;letter-spacing:-.015em;max-width:18ch}
+  h1 em{font-style:italic;color:var(--teal)}
+  .lede{color:var(--ink-2);font-size:16px;line-height:1.55;max-width:48ch;margin:0}
+  .palette{display:flex;gap:10px;align-items:flex-end}
+  .sw{width:46px;height:64px;border-radius:13px;box-shadow:var(--shadow-soft);position:relative;border:1px solid rgba(0,0,0,.04)}
+  .sw span{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:9px;letter-spacing:.04em;font-weight:600;color:rgba(255,255,255,.92)}
+  .sw.light span{color:var(--ink-2)}
+
+  .meta{display:flex;gap:26px;flex-wrap:wrap;margin:26px 0 0;padding-top:22px;border-top:1px solid var(--line)}
+  .meta div{font-size:13px;color:var(--muted)}
+  .meta b{display:block;font-weight:600;color:var(--ink);font-size:13.5px;margin-bottom:3px;letter-spacing:.01em}
+
+  /* ---- gallery ---- */
+  .gallery{display:flex;gap:46px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+  .cell{display:flex;flex-direction:column;align-items:center;gap:16px}
+  .cap{text-align:center}
+  .cap .n{font-family:"Fraunces",serif;font-weight:500;font-size:19px;color:var(--teal-ink)}
+  .cap .r{font-size:12.5px;color:var(--muted);letter-spacing:.02em;margin-top:2px}
+
+  /* ---- phone ---- */
+  .phone{width:316px;height:646px;border-radius:48px;background:#0e1f19;padding:11px;box-shadow:var(--shadow);position:relative}
+  .phone::after{content:"";position:absolute;top:20px;left:50%;transform:translateX(-50%);width:104px;height:24px;border-radius:14px;background:#0e1f19;z-index:6}
+  .scr{position:relative;width:100%;height:100%;border-radius:38px;overflow:hidden;background:var(--mint-50);display:flex;flex-direction:column}
+  .sb{display:flex;justify-content:space-between;align-items:center;padding:13px 26px 4px;font-size:12px;font-weight:600;color:var(--ink)}
+  .sb .dots{display:flex;gap:4px;align-items:center}
+  .sb .dots i{width:5px;height:5px;border-radius:50%;background:var(--ink);display:inline-block;opacity:.5}
+  .sb .bat{width:22px;height:11px;border:1.4px solid var(--ink);border-radius:3px;position:relative;opacity:.7}
+  .sb .bat::after{content:"";position:absolute;inset:1.5px;width:62%;background:var(--ink);border-radius:1px}
+
+  .body{flex:1;overflow:hidden;display:flex;flex-direction:column}
+  .appbar{padding:8px 20px 14px}
+  .ey{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--teal);font-weight:700}
+  .ttl{font-family:"Fraunces",serif;font-size:25px;font-weight:500;letter-spacing:-.01em;margin:3px 0 0}
+  .scroll{flex:1;overflow:auto;padding:2px 20px 14px}
+  .scroll::-webkit-scrollbar{width:0}
+
+  /* tab bar */
+  .tabs{display:flex;justify-content:space-around;align-items:center;padding:10px 14px 22px;background:linear-gradient(0deg,#fff 60%,rgba(255,255,255,0));border-top:1px solid var(--line)}
+  .tab{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:9.5px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+  .tab svg{width:21px;height:21px;stroke:var(--muted);fill:none;stroke-width:1.7}
+  .tab.on{color:var(--teal)}
+  .tab.on svg{stroke:var(--teal)}
+
+  /* week chips */
+  .weeknav{display:flex;align-items:center;justify-content:space-between;background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:9px 12px;margin-bottom:12px;box-shadow:var(--shadow-soft)}
+  .weeknav .wk{font-size:13px;font-weight:600}
+  .weeknav .arw{width:30px;height:30px;border-radius:9px;background:var(--mint-100);display:grid;place-items:center;color:var(--teal-deep);font-weight:700}
+  .days{display:flex;gap:7px;margin-bottom:16px}
+  .day{flex:1;text-align:center;padding:9px 0;border-radius:13px;background:var(--paper);border:1px solid var(--line)}
+  .day .d{font-size:10px;color:var(--muted);font-weight:600;letter-spacing:.03em}
+  .day .num{font-size:15px;font-weight:600;margin-top:2px}
+  .day.sel{background:var(--teal);border-color:var(--teal)}
+  .day.sel .d,.day.sel .num{color:#eafaf1}
+  .day.dim{opacity:.5}
+
+  /* banner */
+  .banner{display:flex;gap:11px;align-items:flex-start;background:var(--amber-soft);border:1px solid #ecdcbf;border-radius:14px;padding:11px 13px;margin-bottom:15px}
+  .banner.ok{background:var(--mint-100);border-color:var(--mint-200)}
+  .banner .ic{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:13px;flex:none;background:#fff}
+  .banner .tx{font-size:12px;line-height:1.4;color:var(--ink-2)}
+  .banner .tx b{color:var(--ink)}
+
+  .sech{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:4px 2px 9px}
+
+  /* product row */
+  .row{display:flex;align-items:center;gap:12px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:11px 12px;margin-bottom:9px;box-shadow:var(--shadow-soft)}
+  .row .th{width:40px;height:40px;border-radius:11px;flex:none;display:grid;place-items:center;font-size:18px;background:var(--mint-100)}
+  .row .nm{flex:1;min-width:0}
+  .row .nm .p{font-size:13.5px;font-weight:600;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .nm .s{font-size:11px;color:var(--muted);margin-top:2px}
+  .stepper{display:flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:11px;overflow:hidden;flex:none}
+  .stepper button{width:30px;height:32px;border:0;background:var(--mint-50);color:var(--teal-deep);font-size:16px;font-weight:600;font-family:inherit}
+  .stepper .v{width:34px;text-align:center;font-size:14px;font-weight:700}
+  .stepper button:active{background:var(--mint-200)}
+
+  /* sticky cta */
+  .cta{padding:12px 20px 8px;background:linear-gradient(0deg,#fff 70%,rgba(255,255,255,0))}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px;border-radius:15px;background:var(--teal);color:#eafaf1;
+    font-weight:700;font-size:14.5px;letter-spacing:.01em;border:0;box-shadow:0 12px 24px -12px rgba(31,111,92,.8)}
+  .btn.ghost{background:#fff;color:var(--teal-deep);border:1px solid var(--mint-200);box-shadow:none}
+  .cta .sub{text-align:center;font-size:11px;color:var(--muted);margin-top:8px}
+
+  /* courier stop card */
+  .stop{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:13px;margin-bottom:11px;box-shadow:var(--shadow-soft)}
+  .stop .top{display:flex;align-items:center;gap:11px}
+  .stop .idx{width:26px;height:26px;border-radius:8px;background:var(--teal-ink);color:#eafaf1;font-size:12px;font-weight:700;display:grid;place-items:center;flex:none}
+  .stop .cn{flex:1}
+  .stop .cn .c{font-size:14.5px;font-weight:700}
+  .stop .cn .a{font-size:11.5px;color:var(--muted);margin-top:1px}
+  .pill{font-size:10px;font-weight:700;letter-spacing:.04em;padding:4px 9px;border-radius:20px;flex:none}
+  .pill.plan{background:var(--amber-soft);color:var(--amber)}
+  .pill.way{background:#dfeaf6;color:#36699e}
+  .pill.done{background:var(--mint-100);color:var(--teal-deep)}
+  .stop .items{font-size:12px;color:var(--ink-2);margin:11px 0 0;padding-top:11px;border-top:1px dashed var(--line);line-height:1.7}
+  .stop .items span{color:var(--muted)}
+  .photo{margin-top:12px;border:1.5px dashed var(--mint-300);border-radius:13px;padding:16px;text-align:center;color:var(--teal-deep);font-size:12px;font-weight:600;background:var(--mint-50)}
+  .photo .cam{font-size:22px;display:block;margin-bottom:5px}
+
+  /* dashboard */
+  .hi{font-family:"Fraunces",serif;font-size:24px;font-weight:500;margin:0}
+  .hi .sm{display:block;font-family:"Hanken Grotesk";font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;margin-bottom:3px}
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 6px}
+  .kpi{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:13px;box-shadow:var(--shadow-soft)}
+  .kpi.feat{grid-column:span 2;background:linear-gradient(140deg,var(--teal) 0%,var(--teal-deep) 100%);border:0;color:#eafaf1}
+  .kpi .lab{font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--muted)}
+  .kpi.feat .lab{color:#bfe6d5}
+  .kpi .big{font-family:"Fraunces",serif;font-size:30px;font-weight:500;line-height:1;margin-top:8px}
+  .kpi .delta{font-size:11px;margin-top:6px;color:var(--teal)}
+  .kpi.feat .delta{color:#bfe6d5}
+  .reqs{margin-top:14px}
+  .req{display:flex;align-items:center;gap:11px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:8px;box-shadow:var(--shadow-soft)}
+  .req .av{width:34px;height:34px;border-radius:10px;background:var(--mint-100);display:grid;place-items:center;font-size:15px;flex:none}
+  .req .t{flex:1}
+  .req .t .a{font-size:13px;font-weight:600}
+  .req .t .b{font-size:11px;color:var(--muted);margin-top:1px}
+  .req .badge{font-size:10px;font-weight:700;background:var(--amber);color:#fff;border-radius:20px;padding:3px 8px}
+
+  .foot{margin-top:64px;text-align:center;color:var(--muted);font-size:12px;letter-spacing:.02em}
+  @media(max-width:680px){ .palette{display:none} h1{font-size:32px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="brief">
+    <div>
+      <div class="mark"><div class="glyph">B</div><div class="wordmark">BOBO</div></div>
+      <h1>Bakery-to-café delivery, <em>in your pocket</em>.</h1>
+      <p class="lede">Mobile direction for BOBO: a calm, professional mint palette, an artisan Fraunces serif accent
+        and the clean Hanken Grotesk for UI. Three core screens from the prototype below.</p>
+      <div class="meta">
+        <div><b>Platform</b>iOS / Android · 390pt</div>
+        <div><b>Type</b>Fraunces · Hanken Grotesk</div>
+        <div><b>Tone</b>Refined · mint · artisan</div>
+        <div><b>Radii</b>11–18px · soft shadows</div>
+      </div>
+    </div>
+    <div class="palette">
+      <div class="sw" style="background:#13241d"><span>Ink</span></div>
+      <div class="sw" style="background:#16574a"><span>Teal deep</span></div>
+      <div class="sw" style="background:#1f6f5c"><span>Teal</span></div>
+      <div class="sw" style="background:#94cdb0"><span>Mint 300</span></div>
+      <div class="sw light" style="background:#dcefe4"><span>Mint 100</span></div>
+      <div class="sw light" style="background:#f1f8f3"><span>Mint 50</span></div>
+    </div>
+  </header>
+
+  <div class="gallery">
+
+    <!-- ============ 1 · CAFÉ WEEKLY ORDER ============ -->
+    <div class="cell">
+      <div class="phone"><div class="scr">
+        <div class="sb"><span>9:41</span><div class="dots"><i></i><i></i><i></i><div class="bat"></div></div></div>
+        <div class="body">
+          <div class="appbar">
+            <div class="ey">BOBO Soho · café</div>
+            <div class="ttl">Weekly order</div>
+          </div>
+          <div class="scroll">
+            <div class="weeknav">
+              <div class="arw">‹</div>
+              <div class="wk">Week 23 · Jun 2–8</div>
+              <div class="arw">›</div>
+            </div>
+            <div class="days">
+              <div class="day sel"><div class="d">MON</div><div class="num">2</div></div>
+              <div class="day"><div class="d">TUE</div><div class="num">3</div></div>
+              <div class="day"><div class="d">WED</div><div class="num">4</div></div>
+              <div class="day"><div class="d">THU</div><div class="num">5</div></div>
+              <div class="day dim"><div class="d">FRI</div><div class="num">6</div></div>
+            </div>
+            <div class="banner">
+              <div class="ic">⏳</div>
+              <div class="tx"><b>Draft from the bakery.</b> Confirm or request changes before Fri, 6:00 PM.</div>
+            </div>
+            <div class="sech">Pastry · Monday</div>
+
+            <div class="row">
+              <div class="th">🥐</div>
+              <div class="nm"><div class="p">Croissants</div><div class="s">£2.80 · each</div></div>
+              <div class="stepper"><button>−</button><div class="v">20</div><button>+</button></div>
+            </div>
+            <div class="row">
+              <div class="th">🍫</div>
+              <div class="nm"><div class="p">Pain au Chocolate</div><div class="s">£3.10 · each</div></div>
+              <div class="stepper"><button>−</button><div class="v">15</div><button>+</button></div>
+            </div>
+            <div class="row">
+              <div class="th">🥐</div>
+              <div class="nm"><div class="p">Alm. Croissant</div><div class="s">£3.50 · each</div></div>
+              <div class="stepper"><button>−</button><div class="v">8</div><button>+</button></div>
+            </div>
+            <div class="row">
+              <div class="th">🍞</div>
+              <div class="nm"><div class="p">Sourdough — Kitchen</div><div class="s">£4.50 · each</div></div>
+              <div class="stepper"><button>−</button><div class="v">10</div><button>+</button></div>
+            </div>
+            <div class="row">
+              <div class="th">🍪</div>
+              <div class="nm"><div class="p">Choco Cookies</div><div class="s">£2.50 · each</div></div>
+              <div class="stepper"><button>−</button><div class="v">12</div><button>+</button></div>
+            </div>
+          </div>
+          <div class="cta">
+            <button class="btn">Confirm week</button>
+            <div class="sub">5 items · day total £179.50</div>
+          </div>
+          <div class="tabs">
+            <div class="tab on"><svg viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Order</div>
+            <div class="tab"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg>Deliveries</div>
+            <div class="tab"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>Invoices</div>
+            <div class="tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Me</div>
+          </div>
+        </div>
+      </div></div>
+      <div class="cap"><div class="n">Weekly order</div><div class="r">Café · confirm &amp; adjust</div></div>
+    </div>
+
+    <!-- ============ 2 · COURIER ROUTE ============ -->
+    <div class="cell">
+      <div class="phone"><div class="scr">
+        <div class="sb"><span>9:41</span><div class="dots"><i></i><i></i><i></i><div class="bat"></div></div></div>
+        <div class="body">
+          <div class="appbar">
+            <div class="ey">Carl · courier</div>
+            <div class="ttl">Route · today</div>
+          </div>
+          <div class="scroll">
+            <div class="banner ok">
+              <div class="ic">📦</div>
+              <div class="tx"><b>3 stops · 2 delivered.</b> Pickup at the bakery confirmed at 6:10 AM.</div>
+            </div>
+
+            <div class="stop">
+              <div class="top"><div class="idx">1</div><div class="cn"><div class="c">BOBO Soho</div><div class="a">12 Greek St, W1D</div></div><div class="pill done">Delivered</div></div>
+              <div class="items">57 items · 5 lines <span>· photo proof ✓</span></div>
+            </div>
+
+            <div class="stop">
+              <div class="top"><div class="idx">2</div><div class="cn"><div class="c">BOBO Shoreditch</div><div class="a">5 Rivington St, EC2A</div></div><div class="pill done">Delivered</div></div>
+              <div class="items">64 items · 5 lines <span>· photo proof ✓</span></div>
+            </div>
+
+            <div class="stop" style="border-color:var(--mint-200);box-shadow:0 14px 30px -18px rgba(31,111,92,.5)">
+              <div class="top"><div class="idx">3</div><div class="cn"><div class="c">BOBO Greenwich</div><div class="a">8 Nelson Rd, SE10</div></div><div class="pill way">On the way</div></div>
+              <div class="items">
+                30 × Burger Bun <span>· kg</span><br>
+                14 × Croissants · 6 × Focaccia · 4 × Honey Cake
+              </div>
+              <div class="photo"><span class="cam">📸</span>Take a photo to confirm</div>
+            </div>
+          </div>
+          <div class="cta">
+            <button class="btn">Confirm delivery</button>
+            <div class="sub">Stop 3 of 3</div>
+          </div>
+          <div class="tabs">
+            <div class="tab on"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg>Route</div>
+            <div class="tab"><svg viewBox="0 0 24 24"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>Map</div>
+            <div class="tab"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>History</div>
+            <div class="tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Me</div>
+          </div>
+        </div>
+      </div></div>
+      <div class="cap"><div class="n">Courier route</div><div class="r">Courier · photo delivery</div></div>
+    </div>
+
+    <!-- ============ 3 · BAKERY DASHBOARD ============ -->
+    <div class="cell">
+      <div class="phone"><div class="scr">
+        <div class="sb"><span>9:41</span><div class="dots"><i></i><i></i><i></i><div class="bat"></div></div></div>
+        <div class="body">
+          <div class="appbar">
+            <div class="ey">Bruno · bakery</div>
+            <div class="hi"><span class="sm">Monday, 2 June</span>Good morning 🥐</div>
+          </div>
+          <div class="scroll">
+            <div class="kpis">
+              <div class="kpi feat">
+                <div class="lab">Last week revenue</div>
+                <div class="big">£2,133</div>
+                <div class="delta">▲ 8% vs prior week</div>
+              </div>
+              <div class="kpi">
+                <div class="lab">Deliveries today</div>
+                <div class="big">6</div>
+                <div class="delta">2 cafés</div>
+              </div>
+              <div class="kpi">
+                <div class="lab">Incidents</div>
+                <div class="big">1</div>
+                <div class="delta" style="color:var(--amber)">to review</div>
+              </div>
+            </div>
+
+            <div class="sech" style="margin-top:18px">Requests · need attention</div>
+            <div class="reqs">
+              <div class="req">
+                <div class="av">📝</div>
+                <div class="t"><div class="a">Shoreditch · week edits</div><div class="b">Week 24 · 3 lines changed</div></div>
+                <div class="badge">NEW</div>
+              </div>
+              <div class="req">
+                <div class="av">🔁</div>
+                <div class="t"><div class="a">Soho · +8 Croissants</div><div class="b">Thu 5 Jun · 14h to cutoff</div></div>
+                <div class="badge">1</div>
+              </div>
+              <div class="req">
+                <div class="av">⚠️</div>
+                <div class="t"><div class="a">Soho · loss 2 × Cookies</div><div class="b">Reported by courier · confirm</div></div>
+                <div class="badge">1</div>
+              </div>
+            </div>
+          </div>
+          <div class="cta">
+            <button class="btn ghost">Open weekly orders</button>
+          </div>
+          <div class="tabs">
+            <div class="tab on"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Overview</div>
+            <div class="tab"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg>Orders</div>
+            <div class="tab"><svg viewBox="0 0 24 24"><path d="M5 16l3-8 4 6 3-4 4 6"/></svg>Dispatch</div>
+            <div class="tab"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>Invoices</div>
+          </div>
+        </div>
+      </div></div>
+      <div class="cap"><div class="n">Bakery dashboard</div><div class="r">Bakery · requests &amp; KPIs</div></div>
+    </div>
+
+  </div>
+
+  <div class="foot">BOBO — mobile design direction · mint / artisan · Fraunces + Hanken Grotesk</div>
+</div>
+</body>
+</html>

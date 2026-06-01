@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BOBO — Ordering &amp; Delivery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f1f3ef;          /* app bg */
+    --surface: #ffffff;     /* card */
+    --ink: #191a16;
+    --ink-2: #44473f;
+    --muted: #80847a;
+    --green: #14503c;       /* deep forest — brand accent + primary */
+    --green-press: #103f2f;
+    --green-deep: #14503c;
+    --sage: #2e6a4d;        /* success / confirmed */
+    --mint: #dde9e1;        /* success bg / soft green */
+    --mint-soft: #eef1ec;   /* neutral tint */
+    --amber-bg: #efe6d2;    /* draft banner */
+    --amber-ink: #6e5b2e;
+    --line: rgba(25,30,20,.09);
+    --page: #e6e8e3;        /* behind phones */
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: 'Schibsted Grotesk', system-ui, sans-serif;
+    background: var(--page);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* ── stage / page chrome ── */
+  .stage { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 52px 24px 72px; }
+  .page-head { text-align: center; margin-bottom: 44px; max-width: 580px; }
+  .page-eyebrow { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--green); font-weight: 700; }
+  .page-title { font-family: 'Schibsted Grotesk', sans-serif; font-size: 40px; font-weight: 700; color: #14150f; margin: 12px 0 10px; letter-spacing: -.028em; line-height: 1.06; }
+  .page-sub { font-size: 15px; color: #757a6e; margin: 0 auto; line-height: 1.62; max-width: 510px; text-wrap: pretty; }
+  .phones { display: flex; gap: 60px; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+  .phone-wrap { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .cap-role { font-size: 13px; font-weight: 600; letter-spacing: .03em; color: #3a5246; background: var(--surface); border: 1px solid var(--line); padding: 8px 18px; border-radius: 999px; box-shadow: 0 1px 3px rgba(25,30,20,.05); }
+
+  /* ── app shell ── */
+  .app { position: relative; height: 100%; display: flex; flex-direction: column; background: var(--bg); }
+  .app::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 50px; background: var(--bg); z-index: 6; pointer-events: none; }
+  .app-body { flex: 1; position: relative; overflow: hidden; }
+  .screen { height: 100%; display: flex; flex-direction: column; }
+  .hd-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 58px 20px 10px; -webkit-overflow-scrolling: touch; }
+  .hd-scroll::-webkit-scrollbar { width: 0; height: 0; }
+
+  /* ── header ── */
+  .hd { padding-bottom: 4px; }
+  .eyebrow { font-size: 12px; letter-spacing: .13em; text-transform: uppercase; font-weight: 700; color: var(--green); }
+  .display { font-family: 'Schibsted Grotesk', sans-serif; font-size: 36px; font-weight: 700; color: var(--ink); letter-spacing: -.028em; margin: 7px 0 24px; line-height: 1.0; }
+
+  /* ── week selector ── */
+  .week-sel { display: flex; align-items: center; justify-content: space-between; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 9px; }
+  .wk-arrow { width: 44px; height: 44px; border-radius: 14px; border: none; background: var(--mint-soft); color: var(--green); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .wk-arrow:active { transform: scale(.94); }
+  .wk-label { display: flex; flex-direction: column; align-items: center; line-height: 1.2; }
+  .wk-label strong { font-size: 16px; color: var(--ink); font-weight: 700; }
+  .wk-label span { font-size: 12.5px; color: var(--muted); }
+
+  /* ── day chips ── */
+  .days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 14px; }
+  .day { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 13px 0 11px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; transition: background .15s, border-color .15s; }
+  .day:active { transform: scale(.97); }
+  .day-s { font-size: 10.5px; letter-spacing: .08em; font-weight: 700; color: var(--muted); }
+  .day-n { font-family: 'Schibsted Grotesk', sans-serif; font-size: 21px; font-weight: 700; color: var(--ink); line-height: 1; letter-spacing: -.02em; }
+  .day.on { background: var(--green); border-color: var(--green); }
+  .day.on .day-s, .day.on .day-n { color: #fff; }
+  .day-dot { position: absolute; top: 9px; right: 10px; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+  .day.on .day-dot { background: #fff; }
+
+  /* ── banners ── */
+  .banner { display: flex; gap: 12px; align-items: flex-start; border-radius: 18px; padding: 15px 16px; margin-top: 18px; font-size: 13.5px; line-height: 1.45; }
+  .banner strong { font-weight: 700; }
+  .banner.draft { background: var(--amber-bg); color: var(--amber-ink); }
+  .banner.draft strong { color: #5a4a22; }
+  .banner.ok { background: var(--mint); color: #2f4a3b; }
+  .banner.ok strong { color: #1f3d30; }
+  .bnr-ic { width: 28px; height: 28px; border-radius: 9px; background: rgba(255,255,255,.6); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+  /* ── segmented filter ── */
+  .seg { display: flex; gap: 5px; background: var(--surface); border: 1px solid var(--line); border-radius: 15px; padding: 4px; margin-top: 22px; }
+  .seg-i { flex: 1; border: none; background: transparent; padding: 11px 0; border-radius: 11px; font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; transition: background .15s, color .15s; }
+  .seg-i.on { background: var(--green); color: #fff; }
+
+  /* ── category ── */
+  .cat { margin-top: 28px; }
+  .cat-hd { display: flex; align-items: baseline; justify-content: space-between; padding: 0 5px 14px; }
+  .cat-name { font-size: 12px; letter-spacing: .09em; text-transform: uppercase; font-weight: 700; color: var(--ink-2); }
+  .cat-from { font-size: 12.5px; color: var(--muted); }
+  .cat-list { display: flex; flex-direction: column; gap: 12px; }
+
+  /* ── product row ── */
+  .prow { background: var(--surface); border-radius: 20px; padding: 12px 14px; box-shadow: 0 2px 8px rgba(25,30,20,.04); transition: box-shadow .15s; }
+  .prow.has { box-shadow: 0 4px 14px rgba(20,80,60,.09); outline: 1.5px solid #d6e3da; }
+  .prow-main { display: flex; align-items: center; gap: 14px; }
+  .prow-txt { flex: 1; min-width: 0; }
+  .prow-name { font-size: 15px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .prow-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .prow-note { width: 100%; margin-top: 11px; border: none; background: var(--mint-soft); border-radius: 13px; padding: 12px 14px; font: inherit; font-size: 13px; color: var(--ink); outline: none; }
+  .prow-note::placeholder { color: #9aa093; }
+  .prow-note:focus { box-shadow: inset 0 0 0 1.5px #cfe0d6; }
+
+  /* ── stepper ── */
+  .stepper { display: flex; align-items: center; background: var(--mint-soft); border-radius: 14px; padding: 3px; gap: 1px; flex-shrink: 0; }
+  .stp-btn { width: 36px; height: 36px; border: none; background: transparent; border-radius: 11px; color: var(--green); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background .12s; }
+  .stp-btn:active:not(:disabled) { background: var(--surface); transform: scale(.92); }
+  .stp-btn:disabled { opacity: .3; cursor: default; }
+  .stp-val { min-width: 52px; text-align: center; font-weight: 700; font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .stepper.on .stp-val { color: var(--green); }
+
+  /* ── action bar ── */
+  .actionbar { padding: 16px 20px 16px; background: linear-gradient(to top, var(--bg) 72%, rgba(241,243,239,0)); position: relative; z-index: 8; }
+  .cta { width: 100%; height: 58px; border: none; border-radius: 19px; background: var(--green); color: #fff; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 6px 18px rgba(20,80,60,.24); transition: transform .12s, background .15s; }
+  .cta:active { transform: scale(.985); }
+  .cta.done { background: var(--sage); box-shadow: 0 6px 16px rgba(46,106,77,.26); }
+  .actionbar-sub { text-align: center; font-size: 13px; color: var(--muted); margin-top: 11px; }
+
+  /* ── bottom tabs ── */
+  .tabbar { display: flex; background: var(--surface); border-top: 1px solid var(--line); padding: 11px 6px 24px; flex-shrink: 0; }
+  .tab { flex: 1; background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--muted); cursor: pointer; font: inherit; font-size: 10.5px; font-weight: 600; padding: 3px 0; transition: color .12s; }
+  .tab.on { color: var(--green); }
+  .tab:active { transform: scale(.93); }
+
+  /* ── status pills ── */
+  .pill { font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+  .pill-green { background: var(--mint); color: #21503b; }
+  .pill-amber { background: var(--amber-bg); color: #6e5b2e; }
+  .pill-grey { background: #e9e9e4; color: #82877a; }
+
+  /* ── delivery / history cards ── */
+  .dcard { background: var(--surface); border-radius: 20px; padding: 16px 17px; box-shadow: 0 2px 8px rgba(25,30,20,.04); }
+  .dcard-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .dcard-day { font-size: 15.5px; font-weight: 700; color: var(--ink); }
+  .dcard-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .dcard-foot { display: flex; align-items: center; gap: 8px; margin-top: 13px; padding-top: 13px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+
+  /* ── invoices ── */
+  .bigstat { background: var(--green); border-radius: 24px; padding: 23px 22px 21px; margin-top: 4px; color: #f3f8f4; }
+  .bigstat-lab { font-size: 13px; opacity: .82; font-weight: 500; }
+  .bigstat-val { font-family: 'Schibsted Grotesk', sans-serif; font-size: 42px; font-weight: 700; margin-top: 5px; letter-spacing: -.03em; }
+  .bigstat-sub { font-size: 13px; opacity: .85; margin-top: 6px; }
+  .inv-row { background: var(--surface); border-radius: 18px; padding: 16px 17px; display: flex; justify-content: space-between; align-items: center; gap: 10px; box-shadow: 0 2px 8px rgba(25,30,20,.04); }
+  .inv-wk { font-size: 15px; font-weight: 700; color: var(--ink); }
+  .inv-range { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .inv-right { display: flex; align-items: center; gap: 12px; }
+  .inv-amt { font-size: 15px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  /* ── profile / settings ── */
+  .profile { display: flex; align-items: center; gap: 15px; margin-top: 4px; background: var(--surface); border-radius: 22px; padding: 18px; box-shadow: 0 2px 8px rgba(25,30,20,.04); }
+  .profile-av { width: 56px; height: 56px; border-radius: 18px; background: var(--green); color: #fff; display: flex; align-items: center; justify-content: center; font-family: 'Schibsted Grotesk', sans-serif; font-size: 21px; font-weight: 700; flex-shrink: 0; }
+  .profile-name { font-size: 18px; font-weight: 700; color: var(--ink); }
+  .profile-sub { font-size: 13.5px; color: var(--muted); margin-top: 3px; }
+  .settings { margin-top: 20px; background: var(--surface); border-radius: 20px; overflow: hidden; box-shadow: 0 2px 8px rgba(25,30,20,.04); }
+  .set-row { width: 100%; display: flex; align-items: center; gap: 13px; padding: 16px 17px; background: none; border: none; cursor: pointer; border-bottom: 1px solid var(--line); text-align: left; }
+  .set-row:active { background: var(--mint-soft); }
+  .set-row.last { border-bottom: none; }
+  .set-ic { width: 34px; height: 34px; border-radius: 10px; background: var(--mint-soft); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .set-label { flex: 1; font-size: 15px; color: var(--ink); font-weight: 500; }
+  .signout { width: 100%; margin-top: 20px; padding: 16px; background: var(--surface); border: none; border-radius: 18px; color: #b4453a; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 2px 8px rgba(25,30,20,.04); }
+
+  /* ── courier stop cards ── */
+  .scard { background: var(--surface); border-radius: 20px; padding: 16px 17px; box-shadow: 0 2px 8px rgba(25,30,20,.04); transition: box-shadow .15s; }
+  .scard.now { outline: 1.5px solid var(--green); box-shadow: 0 5px 18px rgba(20,80,60,.13); }
+  .scard-hd { width: 100%; display: flex; align-items: center; gap: 13px; background: none; border: none; cursor: pointer; text-align: left; padding: 0; }
+  .sbadge { width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-family: 'Schibsted Grotesk', sans-serif; font-size: 16px; font-weight: 700; flex-shrink: 0; }
+  .sb-done { background: var(--sage); color: #fff; }
+  .sb-now { background: var(--green); color: #fff; }
+  .sb-wait { background: var(--mint-soft); color: var(--green); }
+  .scard-txt { flex: 1; min-width: 0; }
+  .scard-name { font-size: 16px; font-weight: 700; color: var(--ink); }
+  .scard-addr { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .scard-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 14px; padding-top: 13px; border-top: 1px dashed var(--line); font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+  .scard-meta > span:first-child { overflow: hidden; text-overflow: ellipsis; }
+  .meta-proof { display: flex; align-items: center; gap: 6px; color: #21503b; font-weight: 500; }
+  .meta-open { color: var(--green); font-weight: 600; cursor: pointer; }
+  .scard-lines { margin-top: 4px; }
+  .sline { display: flex; justify-content: space-between; padding: 11px 2px; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--ink); }
+  .sline:last-child { border-bottom: none; }
+  .sline-q { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+
+  /* ── map ── */
+  .mapbox { position: relative; height: 332px; border-radius: 24px; overflow: hidden; margin-top: 4px; background: #e4e8e1; border: 1px solid var(--line); }
+  .map-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(20,80,60,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(20,80,60,.06) 1px, transparent 1px); background-size: 30px 30px; }
+  .map-path { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .mpin { position: absolute; transform: translate(-50%, -50%); width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #fff; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+  .mp-done { background: var(--sage); }
+  .mp-now { background: var(--green); width: 34px; height: 34px; animation: pulse 1.8s infinite; }
+  .mp-wait { background: #a7ab9f; }
+  .map-legend { position: absolute; left: 12px; bottom: 12px; background: rgba(255,255,255,.9); padding: 6px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; color: var(--ink); }
+  .map-next { display: flex; align-items: center; gap: 12px; margin-top: 14px; background: var(--surface); border-radius: 18px; padding: 16px 17px; box-shadow: 0 2px 8px rgba(25,30,20,.04); }
+  .mn-lab { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .mn-name { font-size: 14.5px; color: var(--ink); font-weight: 500; margin-top: 2px; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(20,80,60,.4); } 70% { box-shadow: 0 0 0 11px rgba(20,80,60,0); } 100% { box-shadow: 0 0 0 0 rgba(20,80,60,0); } }
+</style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" data-presets="react" data-from="ios-frame.jsx">
+
+/* BEGIN USAGE */
+// iOS.jsx — Simplified iOS 26 (Liquid Glass) device frame
+// Based on the iOS 26 UI Kit + Figma status bar spec. No assets, no deps.
+// Exports (to window): IOSDevice, IOSStatusBar, IOSNavBar, IOSGlassPill, IOSList, IOSListRow, IOSKeyboard
+//
+// Usage — wrap your screen content in <IOSDevice> to get the bezel, status bar
+// and home indicator (props: title, dark, keyboard):
+//
+//   <IOSDevice title="Settings">
+//     ...your screen content...
+//   </IOSDevice>
+//   <IOSDevice dark title="Search" keyboard>…</IOSDevice>
+/* END USAGE */
+
+// ─────────────────────────────────────────────────────────────
+// Status bar
+// ─────────────────────────────────────────────────────────────
+function IOSStatusBar({ dark = false, time = '9:41' }) {
+  const c = dark ? '#fff' : '#000';
+  return (
+    <div style={{
+      display: 'flex', gap: 154, alignItems: 'center', justifyContent: 'center',
+      padding: '21px 24px 19px', boxSizing: 'border-box',
+      position: 'relative', zIndex: 20, width: '100%',
+    }}>
+      <div style={{ flex: 1, height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', paddingTop: 1.5 }}>
+        <span style={{
+          fontFamily: '-apple-system, "SF Pro", system-ui', fontWeight: 590,
+          fontSize: 17, lineHeight: '22px', color: c,
+        }}>{time}</span>
+      </div>
+      <div style={{ flex: 1, height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, paddingTop: 1, paddingRight: 1 }}>
+        <svg width="19" height="12" viewBox="0 0 19 12">
+          <rect x="0" y="7.5" width="3.2" height="4.5" rx="0.7" fill={c}/>
+          <rect x="4.8" y="5" width="3.2" height="7" rx="0.7" fill={c}/>
+          <rect x="9.6" y="2.5" width="3.2" height="9.5" rx="0.7" fill={c}/>
+          <rect x="14.4" y="0" width="3.2" height="12" rx="0.7" fill={c}/>
+        </svg>
+        <svg width="17" height="12" viewBox="0 0 17 12">
+          <path d="M8.5 3.2C10.8 3.2 12.9 4.1 14.4 5.6L15.5 4.5C13.7 2.7 11.2 1.5 8.5 1.5C5.8 1.5 3.3 2.7 1.5 4.5L2.6 5.6C4.1 4.1 6.2 3.2 8.5 3.2Z" fill={c}/>
+          <path d="M8.5 6.8C9.9 6.8 11.1 7.3 12 8.2L13.1 7.1C11.8 5.9 10.2 5.1 8.5 5.1C6.8 5.1 5.2 5.9 3.9 7.1L5 8.2C5.9 7.3 7.1 6.8 8.5 6.8Z" fill={c}/>
+          <circle cx="8.5" cy="10.5" r="1.5" fill={c}/>
+        </svg>
+        <svg width="27" height="13" viewBox="0 0 27 13">
+          <rect x="0.5" y="0.5" width="23" height="12" rx="3.5" stroke={c} strokeOpacity="0.35" fill="none"/>
+          <rect x="2" y="2" width="20" height="9" rx="2" fill={c}/>
+          <path d="M25 4.5V8.5C25.8 8.2 26.5 7.2 26.5 6.5C26.5 5.8 25.8 4.8 25 4.5Z" fill={c} fillOpacity="0.4"/>
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Liquid glass pill — blur + tint + shine
+// ─────────────────────────────────────────────────────────────
+function IOSGlassPill({ children, dark = false, style = {} }) {
+  return (
+    <div style={{
+      height: 44, minWidth: 44, borderRadius: 9999,
+      position: 'relative', overflow: 'hidden',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      boxShadow: dark
+        ? '0 2px 6px rgba(0,0,0,0.35), 0 6px 16px rgba(0,0,0,0.2)'
+        : '0 1px 3px rgba(0,0,0,0.07), 0 3px 10px rgba(0,0,0,0.06)',
+      ...style,
+    }}>
+      {/* blur + tint */}
+      <div style={{
+        position: 'absolute', inset: 0, borderRadius: 9999,
+        backdropFilter: 'blur(12px) saturate(180%)',
+        WebkitBackdropFilter: 'blur(12px) saturate(180%)',
+        background: dark ? 'rgba(120,120,128,0.28)' : 'rgba(255,255,255,0.5)',
+      }} />
+      {/* shine */}
+      <div style={{
+        position: 'absolute', inset: 0, borderRadius: 9999,
+        boxShadow: dark
+          ? 'inset 1.5px 1.5px 1px rgba(255,255,255,0.15), inset -1px -1px 1px rgba(255,255,255,0.08)'
+          : 'inset 1.5px 1.5px 1px rgba(255,255,255,0.7), inset -1px -1px 1px rgba(255,255,255,0.4)',
+        border: dark ? '0.5px solid rgba(255,255,255,0.15)' : '0.5px solid rgba(0,0,0,0.06)',
+      }} />
+      <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', padding: '0 4px' }}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Navigation bar — glass pills + large title
+// ─────────────────────────────────────────────────────────────
+function IOSNavBar({ title = 'Title', dark = false, trailingIcon = true }) {
+  const muted = dark ? 'rgba(255,255,255,0.6)' : '#404040';
+  const text = dark ? '#fff' : '#000';
+  const pillIcon = (content) => (
+    <IOSGlassPill dark={dark}>
+      <div style={{ width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        {content}
+      </div>
+    </IOSGlassPill>
+  );
+  return (
+    <div style={{
+      display: 'flex', flexDirection: 'column', gap: 10,
+      paddingTop: 62, paddingBottom: 10, position: 'relative', zIndex: 5,
+    }}>
+      <div style={{
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        padding: '0 16px',
+      }}>
+        {/* back chevron */}
+        {pillIcon(
+          <svg width="12" height="20" viewBox="0 0 12 20" fill="none" style={{ marginLeft: -1 }}>
+            <path d="M10 2L2 10l8 8" stroke={muted} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        )}
+        {/* trailing ellipsis */}
+        {trailingIcon && pillIcon(
+          <svg width="22" height="6" viewBox="0 0 22 6">
+            <circle cx="3" cy="3" r="2.5" fill={muted}/>
+            <circle cx="11" cy="3" r="2.5" fill={muted}/>
+            <circle cx="19" cy="3" r="2.5" fill={muted}/>
+          </svg>
+        )}
+      </div>
+      {/* large title */}
+      <div style={{
+        padding: '0 16px',
+        fontFamily: '-apple-system, system-ui',
+        fontSize: 34, fontWeight: 700, lineHeight: '41px',
+        color: text, letterSpacing: 0.4,
+      }}>{title}</div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Grouped list (inset card, r:26) + row (52px)
+// ─────────────────────────────────────────────────────────────
+function IOSListRow({ title, detail, icon, chevron = true, isLast = false, dark = false }) {
+  const text = dark ? '#fff' : '#000';
+  const sec = dark ? 'rgba(235,235,245,0.6)' : 'rgba(60,60,67,0.6)';
+  const ter = dark ? 'rgba(235,235,245,0.3)' : 'rgba(60,60,67,0.3)';
+  const sep = dark ? 'rgba(84,84,88,0.65)' : 'rgba(60,60,67,0.12)';
+  return (
+    <div style={{
+      display: 'flex', alignItems: 'center', minHeight: 52,
+      padding: '0 16px', position: 'relative',
+      fontFamily: '-apple-system, system-ui', fontSize: 17,
+      letterSpacing: -0.43,
+    }}>
+      {icon && (
+        <div style={{
+          width: 30, height: 30, borderRadius: 7, background: icon,
+          marginRight: 12, flexShrink: 0,
+        }} />
+      )}
+      <div style={{ flex: 1, color: text }}>{title}</div>
+      {detail && <span style={{ color: sec, marginRight: 6 }}>{detail}</span>}
+      {chevron && (
+        <svg width="8" height="14" viewBox="0 0 8 14" style={{ flexShrink: 0 }}>
+          <path d="M1 1l6 6-6 6" stroke={ter} strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      )}
+      {!isLast && (
+        <div style={{
+          position: 'absolute', bottom: 0, right: 0,
+          left: icon ? 58 : 16, height: 0.5, background: sep,
+        }} />
+      )}
+    </div>
+  );
+}
+
+function IOSList({ header, children, dark = false }) {
+  const hc = dark ? 'rgba(235,235,245,0.6)' : 'rgba(60,60,67,0.6)';
+  const bg = dark ? '#1C1C1E' : '#fff';
+  return (
+    <div>
+      {header && (
+        <div style={{
+          fontFamily: '-apple-system, system-ui', fontSize: 13,
+          color: hc, textTransform: 'uppercase',
+          padding: '8px 36px 6px', letterSpacing: -0.08,
+        }}>{header}</div>
+      )}
+      <div style={{
+        background: bg, borderRadius: 26,
+        margin: '0 16px', overflow: 'hidden',
+      }}>{children}</div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Device frame
+// ─────────────────────────────────────────────────────────────
+function IOSDevice({
+  children, width = 402, height = 874, dark = false,
+  title, keyboard = false,
+}) {
+  return (
+    <div style={{
+      width, height, borderRadius: 48, overflow: 'hidden',
+      position: 'relative', background: dark ? '#000' : '#F2F2F7',
+      boxShadow: '0 40px 80px rgba(0,0,0,0.18), 0 0 0 1px rgba(0,0,0,0.12)',
+      fontFamily: '-apple-system, system-ui, sans-serif',
+      WebkitFontSmoothing: 'antialiased',
+    }}>
+      {/* dynamic island */}
+      <div style={{
+        position: 'absolute', top: 11, left: '50%', transform: 'translateX(-50%)',
+        width: 126, height: 37, borderRadius: 24, background: '#000', zIndex: 50,
+      }} />
+      {/* status bar (absolute) */}
+      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10 }}>
+        <IOSStatusBar dark={dark} />
+      </div>
+      {/* nav + content */}
+      <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+        {title !== undefined && <IOSNavBar title={title} dark={dark} />}
+        <div style={{ flex: 1, overflow: 'auto' }}>{children}</div>
+        {keyboard && <IOSKeyboard dark={dark} />}
+      </div>
+      {/* home indicator — always on top */}
+      <div style={{
+        position: 'absolute', bottom: 0, left: 0, right: 0, zIndex: 60,
+        height: 34, display: 'flex', justifyContent: 'center', alignItems: 'flex-end',
+        paddingBottom: 8, pointerEvents: 'none',
+      }}>
+        <div style={{
+          width: 139, height: 5, borderRadius: 100,
+          background: dark ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.25)',
+        }} />
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Keyboard — iOS 26 liquid glass
+// ─────────────────────────────────────────────────────────────
+function IOSKeyboard({ dark = false }) {
+  const glyph = dark ? 'rgba(255,255,255,0.7)' : '#595959';
+  const sugg = dark ? 'rgba(255,255,255,0.6)' : '#333';
+  const keyBg = dark ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.85)';
+
+  // special-key icons
+  const icons = {
+    shift: <svg width="19" height="17" viewBox="0 0 19 17"><path d="M9.5 1L1 9.5h4.5V16h8V9.5H18L9.5 1z" fill={glyph}/></svg>,
+    del: <svg width="23" height="17" viewBox="0 0 23 17"><path d="M7 1h13a2 2 0 012 2v11a2 2 0 01-2 2H7l-6-7.5L7 1z" fill="none" stroke={glyph} strokeWidth="1.6" strokeLinejoin="round"/><path d="M10 5l7 7M17 5l-7 7" stroke={glyph} strokeWidth="1.6" strokeLinecap="round"/></svg>,
+    ret: <svg width="20" height="14" viewBox="0 0 20 14"><path d="M18 1v6H4m0 0l4-4M4 7l4 4" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+  };
+
+  const key = (content, { w, flex, ret, fs = 25, k } = {}) => (
+    <div key={k} style={{
+      height: 42, borderRadius: 8.5,
+      flex: flex ? 1 : undefined, width: w, minWidth: 0,
+      background: ret ? '#08f' : keyBg,
+      boxShadow: '0 1px 0 rgba(0,0,0,0.075)',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      fontFamily: '-apple-system, "SF Compact", system-ui',
+      fontSize: fs, fontWeight: 458, color: ret ? '#fff' : glyph,
+    }}>{content}</div>
+  );
+
+  const row = (keys, pad = 0) => (
+    <div style={{ display: 'flex', gap: 6.5, justifyContent: 'center', padding: `0 ${pad}px` }}>
+      {keys.map(l => key(l, { flex: true, k: l }))}
+    </div>
+  );
+
+  return (
+    <div style={{
+      position: 'relative', zIndex: 15, borderRadius: 27, overflow: 'hidden',
+      padding: '11px 0 2px',
+      display: 'flex', flexDirection: 'column', alignItems: 'center',
+      boxShadow: dark
+        ? '0 -2px 20px rgba(0,0,0,0.09)'
+        : '0 -1px 6px rgba(0,0,0,0.018), 0 -3px 20px rgba(0,0,0,0.012)',
+    }}>
+      {/* liquid glass bg — same recipe as nav pills */}
+      <div style={{
+        position: 'absolute', inset: 0, borderRadius: 27,
+        backdropFilter: 'blur(12px) saturate(180%)',
+        WebkitBackdropFilter: 'blur(12px) saturate(180%)',
+        background: dark ? 'rgba(120,120,128,0.14)' : 'rgba(255,255,255,0.25)',
+      }} />
+      <div style={{
+        position: 'absolute', inset: 0, borderRadius: 27,
+        boxShadow: dark
+          ? 'inset 1.5px 1.5px 1px rgba(255,255,255,0.15)'
+          : 'inset 1.5px 1.5px 1px rgba(255,255,255,0.7), inset -1px -1px 1px rgba(255,255,255,0.4)',
+        border: dark ? '0.5px solid rgba(255,255,255,0.15)' : '0.5px solid rgba(0,0,0,0.06)',
+        pointerEvents: 'none',
+      }} />
+
+      {/* autocorrect bar */}
+      <div style={{
+        display: 'flex', gap: 20, alignItems: 'center',
+        padding: '8px 22px 13px', width: '100%', boxSizing: 'border-box',
+        position: 'relative',
+      }}>
+        {['"The"', 'the', 'to'].map((w, i) => (
+          <React.Fragment key={i}>
+            {i > 0 && <div style={{ width: 1, height: 25, background: '#ccc', opacity: 0.3 }} />}
+            <div style={{
+              flex: 1, textAlign: 'center',
+              fontFamily: '-apple-system, system-ui', fontSize: 17,
+              color: sugg, letterSpacing: -0.43, lineHeight: '22px',
+            }}>{w}</div>
+          </React.Fragment>
+        ))}
+      </div>
+
+      {/* key layout */}
+      <div style={{
+        display: 'flex', flexDirection: 'column', gap: 13,
+        padding: '0 6.5px', width: '100%', boxSizing: 'border-box',
+        position: 'relative',
+      }}>
+        {row(['q','w','e','r','t','y','u','i','o','p'])}
+        {row(['a','s','d','f','g','h','j','k','l'], 20)}
+        <div style={{ display: 'flex', gap: 14.25, alignItems: 'center' }}>
+          {key(icons.shift, { w: 45, k: 'shift' })}
+          <div style={{ display: 'flex', gap: 6.5, flex: 1 }}>
+            {['z','x','c','v','b','n','m'].map(l => key(l, { flex: true, k: l }))}
+          </div>
+          {key(icons.del, { w: 45, k: 'del' })}
+        </div>
+        <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+          {key('ABC', { w: 92.25, fs: 18, k: 'abc' })}
+          {key('', { flex: true, k: 'space' })}
+          {key(icons.ret, { w: 92.25, ret: true, k: 'ret' })}
+        </div>
+      </div>
+
+      {/* bottom spacer (emoji+mic area, icons omitted) */}
+      <div style={{ height: 56, width: '100%', position: 'relative' }} />
+    </div>
+  );
+}
+
+Object.assign(window, {
+  IOSDevice, IOSStatusBar, IOSNavBar, IOSGlassPill, IOSList, IOSListRow, IOSKeyboard,
+});
+
+</script>
+
+<script type="text/babel" data-presets="react" data-from="data.jsx">
+// ─────────────────────────────────────────────────────────────
+// BOBO — data model: locations, catalog, seed orders, courier route
+// ─────────────────────────────────────────────────────────────
+// React hooks — declared once, shared across all babel scripts on the page
+const { useState, useEffect, useRef } = React;
+
+const LOCATIONS = [
+  { id: 'shoreditch', name: 'Shoreditch', addr: '5 Rivington St, EC2A' },
+  { id: 'clapham',    name: 'Clapham',    addr: '21 The Pavement, SW4' },
+  { id: 'stalbans',   name: 'St. Albans', addr: '8 Market Pl, AL3' },
+  { id: 'chigwell',   name: 'Chigwell',   addr: '92 High Rd, IG7' },
+  { id: 'stratford',  name: 'Stratford',  addr: '1 Westfield Ave, E20' },
+  { id: 'swoodford',  name: 'South Woodford', addr: '114 George Ln, E18' },
+  { id: 'wanstead',   name: 'Wanstead',   addr: '60 High St, E11' },
+];
+
+// category meta — tile tint + accent for the placeholder thumbnails
+const CATS = {
+  bread:  { id: 'bread',  label: 'Kitchen bread',        from: 'kitchen', tile: '#e7e9e2', ink: '#4f5a44' },
+  smoked: { id: 'smoked', label: 'Smoked · meat · prep', from: 'kitchen', tile: '#e9e0d8', ink: '#6f4a36' },
+  pastry: { id: 'pastry', label: 'Pastry · retail bakery', from: 'bakery', tile: '#dde9e1', ink: '#14503c' },
+};
+
+// unit: 'item' = per item (stepper of 1), 'kg' = per kg (stepper of 0.25), note = allow note
+function mk(id, name, cat, price, unit, opts) {
+  return { id, name, cat, price, unit, note: !!(opts && opts.note), short: (opts && opts.short) || name };
+}
+
+const CATALOG = [
+  // ── Kitchen bread (per item) ──
+  mk('sourdough',  'Sourdough Bread', 'bread', 4.20, 'item', { short: 'Sourdough' }),
+  mk('focaccia',   'Focaccia',        'bread', 3.80, 'item'),
+  mk('burgerbun',  'Burger Bun',      'bread', 0.90, 'item', { short: 'Burger Bun' }),
+
+  // ── Smoked / meat / prep (per kg) ──
+  mk('s_lamb',     'Smoked Lamb',     'smoked', 28.00, 'kg', { short: 'Smoked Lamb' }),
+  mk('s_brisket',  'Smoked Brisket',  'smoked', 24.00, 'kg', { short: 'Smoked Brisket' }),
+  mk('s_chicken',  'Smoked Chicken',  'smoked', 16.00, 'kg', { short: 'Smoked Chicken' }),
+  mk('h_bacon',    'Halal Bacon',     'smoked', 18.00, 'kg', { short: 'Halal Bacon' }),
+  mk('h_sausage',  'Halal Sausage',   'smoked', 14.00, 'kg', { short: 'Halal Sausage' }),
+  mk('pickled',    'Pickled Goods',   'smoked', 9.00,  'kg', { note: true, short: 'Pickled Goods' }),
+
+  // ── Pastry / retail bakery (per item) ──
+  mk('cbun_plain', 'Plain Cruffin Buns',          'pastry', 3.20, 'item', { short: 'Plain C.Buns' }),
+  mk('rasp_choco', 'Raspberry & White Choc',      'pastry', 3.60, 'item', { short: 'Rasp · White Choc' }),
+  mk('cbun_pist',  'Pistachio Cruffin Buns',      'pastry', 3.80, 'item', { short: 'Pist. C.Buns' }),
+  mk('cbun_apple', 'Apple Cruffin Buns',          'pastry', 3.40, 'item', { short: 'Apple C.Buns' }),
+  mk('alm_crois',  'Almond Croissant',            'pastry', 3.40, 'item', { short: 'Almond Croissant' }),
+  mk('pist_pain',  'Pistachio Pain au Chocolat',  'pastry', 3.90, 'item', { short: 'Pist. Pain au Choc' }),
+  mk('dark_crois', 'Dark Croissants',             'pastry', 3.00, 'item', { short: 'Dark Croissants' }),
+  mk('croissant',  'Croissants',                  'pastry', 2.80, 'item', { short: 'Croissants' }),
+  mk('pain_choc',  'Pain au Chocolat',            'pastry', 3.10, 'item', { short: 'Pain au Choc' }),
+  mk('pista_susie','Pista / Choco Pain au Suisse','pastry', 3.90, 'item', { short: 'Pain au Suisse' }),
+  mk('the_bow',    'The Bow · Dulce',             'pastry', 4.20, 'item', { short: 'The Bow · Dulce' }),
+  mk('brownie',    'Brownie',                     'pastry', 2.90, 'item', { short: 'Brownie' }),
+  mk('pain_raisin','Pain au Raisin',              'pastry', 3.10, 'item', { short: 'Pain au Raisin' }),
+  mk('apr_danish', 'Apricot & Almond Danish',     'pastry', 3.50, 'item', { short: 'Apricot Danish' }),
+  mk('walnut_ck',  'Walnut & Chocolate Cookie',   'pastry', 2.60, 'item', { short: 'Walnut Cookie' }),
+  mk('choco_ck',   'Chocolate Cookies',           'pastry', 2.40, 'item', { short: 'Choco Cookies' }),
+  mk('honey_cake', 'Honey Cake',                  'pastry', 4.50, 'item', { short: 'Honey Cake' }),
+  mk('toffee_cake','Toffee Cake',                 'pastry', 4.50, 'item', { short: 'Toffee Cake' }),
+  mk('snicker',    'Snicker Round',               'pastry', 3.30, 'item', { short: 'Snicker Round' }),
+  mk('apple_tart', 'Apple Tart',                  'pastry', 3.70, 'item', { short: 'Apple Tart' }),
+  mk('ret_focac',  'Retail Focaccia',             'pastry', 4.00, 'item', { short: 'Ret. Focaccia' }),
+  mk('ret_sourd',  'Retail Sourdough',            'pastry', 4.60, 'item', { short: 'Ret. Sourdough' }),
+];
+
+const CATALOG_BY_ID = Object.fromEntries(CATALOG.map(i => [i.id, i]));
+const CAT_ORDER = ['bread', 'smoked', 'pastry'];
+
+const DAYS = [
+  { id: 'mon', short: 'MON', long: 'Monday',    date: 2 },
+  { id: 'tue', short: 'TUE', long: 'Tuesday',   date: 3 },
+  { id: 'wed', short: 'WED', long: 'Wednesday', date: 4 },
+  { id: 'thu', short: 'THU', long: 'Thursday',  date: 5 },
+  { id: 'fri', short: 'FRI', long: 'Friday',    date: 6 },
+];
+
+// Seed: Monday draft from the bakery (matches the reference)
+const SEED_ORDER = {
+  mon: { croissant: 20, pain_choc: 15, alm_crois: 8, sourdough: 6, s_brisket: 2.5, pickled: 1.5 },
+  tue: { croissant: 18, pain_choc: 12, brownie: 10 },
+  wed: { croissant: 22, pain_choc: 14, s_chicken: 3 },
+  thu: { croissant: 18, pain_choc: 12 },
+  fri: { croissant: 30, pain_choc: 20, honey_cake: 4, s_lamb: 4 },
+};
+const SEED_NOTES = { mon_pickled: 'Cornichons + pink onions' };
+
+// ── Courier route (today) ──
+const ROUTE = [
+  { n: 1, loc: 'Shoreditch', addr: '5 Rivington St, EC2A', items: 57, lines: 5, status: 'delivered', time: '06:42' },
+  { n: 2, loc: 'Stratford',  addr: '1 Westfield Ave, E20',  items: 64, lines: 5, status: 'delivered', time: '07:18' },
+  { n: 3, loc: 'Wanstead',   addr: '60 High St, E11',       items: 38, lines: 4, status: 'enroute',   time: null  },
+  { n: 4, loc: 'South Woodford', addr: '114 George Ln, E18', items: 41, lines: 4, status: 'pending', time: null },
+  { n: 5, loc: 'Chigwell',   addr: '92 High Rd, IG7',       items: 29, lines: 3, status: 'pending',  time: null  },
+];
+
+const fmtGBP = (n) => '£' + n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtQty = (item, v) => item.unit === 'kg' ? (v % 1 === 0 ? v + ' kg' : v.toFixed(2).replace(/0$/, '') + ' kg') : String(v);
+
+Object.assign(window, {
+  LOCATIONS, CATS, CATALOG, CATALOG_BY_ID, CAT_ORDER, DAYS,
+  SEED_ORDER, SEED_NOTES, ROUTE, fmtGBP, fmtQty,
+});
+
+</script>
+
+<script type="text/babel" data-presets="react" data-from="ui.jsx">
+// ─────────────────────────────────────────────────────────────
+// BOBO — shared UI primitives + line icons
+// ─────────────────────────────────────────────────────────────
+
+function Icon({ name, size = 24, stroke = 'currentColor', sw = 1.8, fill = 'none' }) {
+  const p = { fill: 'none', stroke, strokeWidth: sw, strokeLinecap: 'round', strokeLinejoin: 'round' };
+  const paths = {
+    home:    <path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z" {...p} />,
+    list:    <g {...p}><path d="M4 7h16M4 12h16M4 17h16" /></g>,
+    invoice: <g {...p}><path d="M6 3h9l3 3v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" /><path d="M8.5 11h7M8.5 15h5" /></g>,
+    user:    <g {...p}><circle cx="12" cy="8" r="3.4" /><path d="M5.5 20a6.5 6.5 0 0 1 13 0" /></g>,
+    route:   <g {...p}><circle cx="6" cy="6" r="2" /><circle cx="18" cy="18" r="2" /><path d="M8 6h7a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h7" /></g>,
+    pin:     <g {...p}><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z" /><circle cx="12" cy="10" r="2.4" /></g>,
+    clock:   <g {...p}><circle cx="12" cy="12" r="8.4" /><path d="M12 7.5V12l3 1.8" /></g>,
+    check:   <path d="M5 12.5 10 17.5 19.5 7" {...p} />,
+    chevR:   <path d="M9 5l7 7-7 7" {...p} />,
+    chevL:   <path d="M15 5l-7 7 7 7" {...p} />,
+    plus:    <g {...p}><path d="M12 6v12M6 12h12" /></g>,
+    minus:   <path d="M6 12h12" {...p} />,
+    camera:  <g {...p}><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><circle cx="12" cy="12.5" r="3.2" /></g>,
+    box:     <g {...p}><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z" /><path d="M3 7.5 12 12l9-4.5M12 12v9" /></g>,
+    hourglass: <g {...p}><path d="M7 4h10M7 20h10M8 4c0 4 8 4 8 8s-8 4-8 8M16 4c0 4-8 4-8 8s8 4 8 8" /></g>,
+    note:    <g {...p}><path d="M5 4h14v16l-3-2-2 2-2-2-2 2-2-2-3 2z" /><path d="M8.5 9h7M8.5 13h4" /></g>,
+    bell:    <g {...p}><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7z" /><path d="M10 20a2 2 0 0 0 4 0" /></g>,
+    truck:   <g {...p}><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7z" /><circle cx="7" cy="18" r="1.6" /><circle cx="17.5" cy="18" r="1.6" /></g>,
+  };
+  return <svg width={size} height={size} viewBox="0 0 24 24" style={{ display: 'block' }}>{paths[name]}</svg>;
+}
+
+// Quantity stepper — handles per-item (1) and per-kg (0.25)
+function Stepper({ item, value, onChange }) {
+  const step = item.unit === 'kg' ? 0.25 : 1;
+  const dec = () => onChange(Math.max(0, +(value - step).toFixed(2)));
+  const inc = () => onChange(+(value + step).toFixed(2));
+  const active = value > 0;
+  return (
+    <div className={'stepper' + (active ? ' on' : '')}>
+      <button className="stp-btn" onClick={dec} disabled={value <= 0} aria-label="decrease">
+        <Icon name="minus" size={18} sw={2.2} />
+      </button>
+      <div className="stp-val">{active ? fmtQty(item, value) : (item.unit === 'kg' ? '0 kg' : '0')}</div>
+      <button className="stp-btn" onClick={inc} aria-label="increase">
+        <Icon name="plus" size={18} sw={2.2} />
+      </button>
+    </div>
+  );
+}
+
+// Placeholder product thumbnail — tinted tile + serif initial (no fake imagery)
+function Thumb({ item, size = 44 }) {
+  const c = CATS[item.cat];
+  const initial = item.short.replace(/[^A-Za-z]/, '').charAt(0).toUpperCase() || 'B';
+  return (
+    <div style={{
+      width: size, height: size, borderRadius: 13, flexShrink: 0,
+      background: c.tile, color: c.ink,
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      fontFamily: 'Newsreader, serif', fontSize: size * 0.46, fontWeight: 500,
+      letterSpacing: '-0.02em',
+    }}>{initial}</div>
+  );
+}
+
+function StatusPill({ kind }) {
+  const map = {
+    delivered: { t: 'Delivered', cls: 'pill-green' },
+    enroute:   { t: 'En route',  cls: 'pill-amber' },
+    pending:   { t: 'Pending',   cls: 'pill-grey' },
+    confirmed: { t: 'Confirmed', cls: 'pill-green' },
+    draft:     { t: 'Draft',     cls: 'pill-amber' },
+    paid:      { t: 'Paid',      cls: 'pill-green' },
+    due:       { t: 'Due',       cls: 'pill-grey' },
+  };
+  const m = map[kind] || map.pending;
+  return <span className={'pill ' + m.cls}>{m.t}</span>;
+}
+
+function BottomTabs({ tabs, active, onChange }) {
+  return (
+    <nav className="tabbar">
+      {tabs.map(t => (
+        <button key={t.id} className={'tab' + (active === t.id ? ' on' : '')} onClick={() => onChange(t.id)}>
+          <Icon name={t.icon} size={24} sw={active === t.id ? 2.1 : 1.7} />
+          <span>{t.label}</span>
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+Object.assign(window, { Icon, Stepper, Thumb, StatusPill, BottomTabs });
+
+</script>
+
+<script type="text/babel" data-presets="react" data-from="cafe.jsx">
+// ─────────────────────────────────────────────────────────────
+// BOBO — Café / Location app
+// ─────────────────────────────────────────────────────────────
+const CAFE_TABS = [
+  { id: 'order', label: 'Order', icon: 'home' },
+  { id: 'deliveries', label: 'Deliveries', icon: 'truck' },
+  { id: 'invoices', label: 'Invoices', icon: 'invoice' },
+  { id: 'me', label: 'Me', icon: 'user' },
+];
+
+function useCafeState() {
+  const [data, setData] = useState(() => {
+    try {
+      const s = JSON.parse(localStorage.getItem('bobo_cafe_v2'));
+      if (s) return s;
+    } catch (e) {}
+    return { order: SEED_ORDER, notes: SEED_NOTES, confirmed: false };
+  });
+  useEffect(() => { localStorage.setItem('bobo_cafe_v2', JSON.stringify(data)); }, [data]);
+
+  const qty = (day, id) => (data.order[day] && data.order[day][id]) || 0;
+  const setQty = (day, id, v) => setData(d => {
+    const dayObj = { ...(d.order[day] || {}) };
+    if (v > 0) dayObj[id] = v; else delete dayObj[id];
+    return { ...d, order: { ...d.order, [day]: dayObj }, confirmed: false };
+  });
+  const note = (day, id) => data.notes[day + '_' + id] || '';
+  const setNote = (day, id, v) => setData(d => ({ ...d, notes: { ...d.notes, [day + '_' + id]: v } }));
+  const setConfirmed = (v) => setData(d => ({ ...d, confirmed: v }));
+  return { data, qty, setQty, note, setNote, setConfirmed };
+}
+
+function dayStats(state, day) {
+  const o = state.data.order[day] || {};
+  let lines = 0, total = 0, units = 0;
+  for (const id in o) {
+    const item = CATALOG_BY_ID[id]; if (!item) continue;
+    lines++; total += o[id] * item.price; units += o[id];
+  }
+  return { lines, total, units };
+}
+
+// ── Order screen ──
+function OrderScreen({ state }) {
+  const [day, setDay] = useState('mon');
+  const [filter, setFilter] = useState('all');
+  const stats = dayStats(state, day);
+  const dayMeta = DAYS.find(d => d.id === day);
+  const cats = filter === 'all' ? CAT_ORDER : [filter];
+
+  return (
+    <div className="screen">
+      <div className="hd-scroll">
+        <header className="hd">
+          <div className="eyebrow">BOBO Shoreditch · Café</div>
+          <h1 className="display">Weekly order</h1>
+        </header>
+
+        {/* week selector */}
+        <div className="week-sel">
+          <button className="wk-arrow" onClick={() => {}}><Icon name="chevL" size={20} sw={2.2} /></button>
+          <div className="wk-label"><strong>Week 23</strong><span>Jun 2 – 8</span></div>
+          <button className="wk-arrow" onClick={() => {}}><Icon name="chevR" size={20} sw={2.2} /></button>
+        </div>
+
+        {/* day chips */}
+        <div className="days">
+          {DAYS.map(d => {
+            const s = dayStats(state, d.id);
+            return (
+              <button key={d.id} className={'day' + (day === d.id ? ' on' : '')} onClick={() => setDay(d.id)}>
+                <span className="day-s">{d.short}</span>
+                <span className="day-n">{d.date}</span>
+                {s.lines > 0 && <span className="day-dot" />}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* status banner */}
+        {state.data.confirmed ? (
+          <div className="banner ok">
+            <span className="bnr-ic"><Icon name="check" size={16} sw={2.4} stroke="#14503c" /></span>
+            <div><strong>Week confirmed.</strong> The bakery has your order. Changes reopen the draft.</div>
+          </div>
+        ) : (
+          <div className="banner draft">
+            <span className="bnr-ic"><Icon name="hourglass" size={15} sw={2} stroke="#6e5b2e" /></span>
+            <div><strong>Draft from the bakery.</strong> Confirm or adjust before Fri, 6:00 PM.</div>
+          </div>
+        )}
+
+        {/* category filter */}
+        <div className="seg">
+          {[['all', 'All'], ['bread', 'Bread'], ['smoked', 'Smoked'], ['pastry', 'Pastry']].map(([k, l]) => (
+            <button key={k} className={'seg-i' + (filter === k ? ' on' : '')} onClick={() => setFilter(k)}>{l}</button>
+          ))}
+        </div>
+
+        {/* product sections */}
+        {cats.map(catId => {
+          const cat = CATS[catId];
+          const items = CATALOG.filter(i => i.cat === catId);
+          return (
+            <section key={catId} className="cat">
+              <div className="cat-hd">
+                <span className="cat-name">{cat.label}</span>
+                <span className="cat-from">from {cat.from === 'kitchen' ? 'the kitchen' : 'the bakery'}</span>
+              </div>
+              <div className="cat-list">
+                {items.map(item => {
+                  const v = state.qty(day, item.id);
+                  return (
+                    <div key={item.id} className={'prow' + (v > 0 ? ' has' : '')}>
+                      <div className="prow-main">
+                        <Thumb item={item} />
+                        <div className="prow-txt">
+                          <div className="prow-name">{item.short}</div>
+                          <div className="prow-sub">{fmtGBP(item.price)} · {item.unit === 'kg' ? 'per kg' : 'each'}</div>
+                        </div>
+                        <Stepper item={item} value={v} onChange={nv => state.setQty(day, item.id, nv)} />
+                      </div>
+                      {item.note && v > 0 && (
+                        <input
+                          className="prow-note"
+                          placeholder="Add a note (e.g. cornichons, pink onions)…"
+                          value={state.note(day, item.id)}
+                          onChange={e => state.setNote(day, item.id, e.target.value)}
+                        />
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
+        <div style={{ height: 12 }} />
+      </div>
+
+      {/* sticky action */}
+      <div className="actionbar">
+        <button
+          className={'cta' + (state.data.confirmed ? ' done' : '')}
+          onClick={() => state.setConfirmed(!state.data.confirmed)}
+        >
+          {state.data.confirmed
+            ? (<><Icon name="check" size={20} sw={2.4} stroke="#fff" /> Week confirmed</>)
+            : 'Confirm week'}
+        </button>
+        <div className="actionbar-sub">
+          {stats.lines} {stats.lines === 1 ? 'line' : 'lines'} · {dayMeta.long} total {fmtGBP(stats.total)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Deliveries screen ──
+function DeliveriesScreen({ state }) {
+  const rows = DAYS.map(d => ({ d, s: dayStats(state, d.id) })).filter(r => r.s.lines > 0);
+  const statusFor = (i) => i === 0 ? 'delivered' : i === 1 ? 'enroute' : 'pending';
+  const timeFor = (i) => i === 0 ? 'Delivered 06:42' : i === 1 ? 'Out for delivery · ETA 07:55' : 'Scheduled · early AM';
+  return (
+    <div className="screen">
+      <div className="hd-scroll">
+        <header className="hd"><div className="eyebrow">BOBO Shoreditch · Café</div><h1 className="display">Deliveries</h1></header>
+        <div className="banner ok" style={{ marginTop: 4 }}>
+          <span className="bnr-ic"><Icon name="box" size={15} sw={1.8} stroke="#14503c" /></span>
+          <div><strong>This week.</strong> Smoked &amp; baked goods arrive each morning before open.</div>
+        </div>
+        <div className="cat-list" style={{ marginTop: 16 }}>
+          {rows.map((r, i) => (
+            <div key={r.d.id} className="dcard">
+              <div className="dcard-top">
+                <div>
+                  <div className="dcard-day">{r.d.long} {r.d.date} Jun</div>
+                  <div className="dcard-sub">{r.s.lines} lines · {Math.round(r.s.units)} items</div>
+                </div>
+                <StatusPill kind={statusFor(i)} />
+              </div>
+              <div className="dcard-foot">
+                <Icon name="clock" size={15} sw={1.8} stroke="#80847a" />
+                <span>{timeFor(i)}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Invoices screen ──
+function InvoicesScreen({ state }) {
+  const wk = dayStats(state, 'mon');
+  const list = [
+    { wk: 'Week 23', range: 'Jun 2 – 8', amount: null, status: 'draft' },
+    { wk: 'Week 22', range: 'May 26 – Jun 1', amount: 1184.20, status: 'due' },
+    { wk: 'Week 21', range: 'May 19 – 25', amount: 1342.60, status: 'paid' },
+    { wk: 'Week 20', range: 'May 12 – 18', amount: 1097.40, status: 'paid' },
+    { wk: 'Week 19', range: 'May 5 – 11', amount: 1265.00, status: 'paid' },
+  ];
+  const outstanding = list.filter(l => l.status === 'due').reduce((a, b) => a + b.amount, 0);
+  return (
+    <div className="screen">
+      <div className="hd-scroll">
+        <header className="hd"><div className="eyebrow">BOBO Shoreditch · Café</div><h1 className="display">Invoices</h1></header>
+        <div className="bigstat">
+          <div className="bigstat-lab">Outstanding</div>
+          <div className="bigstat-val">{fmtGBP(outstanding)}</div>
+          <div className="bigstat-sub">1 invoice due · auto-charged Friday</div>
+        </div>
+        <div className="cat-list" style={{ marginTop: 16 }}>
+          {list.map(l => (
+            <div key={l.wk} className="inv-row">
+              <div>
+                <div className="inv-wk">{l.wk}</div>
+                <div className="inv-range">{l.range}</div>
+              </div>
+              <div className="inv-right">
+                <div className="inv-amt">{l.amount == null ? '—' : fmtGBP(l.amount)}</div>
+                <StatusPill kind={l.status} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Me screen ──
+function MeScreen() {
+  const rows = [
+    ['pin', 'Location & address'],
+    ['clock', 'Order deadline · Fri 6:00 PM'],
+    ['bell', 'Notifications'],
+    ['invoice', 'Payment & billing'],
+    ['user', 'Team & access'],
+  ];
+  return (
+    <div className="screen">
+      <div className="hd-scroll">
+        <header className="hd"><div className="eyebrow">BOBO Shoreditch · Café</div><h1 className="display">Me</h1></header>
+        <div className="profile">
+          <div className="profile-av">SH</div>
+          <div>
+            <div className="profile-name">BOBO Shoreditch</div>
+            <div className="profile-sub">5 Rivington St, EC2A · Café</div>
+          </div>
+        </div>
+        <div className="settings">
+          {rows.map(([ic, label], i) => (
+            <button key={label} className={'set-row' + (i === rows.length - 1 ? ' last' : '')}>
+              <span className="set-ic"><Icon name={ic} size={19} sw={1.8} stroke="#14503c" /></span>
+              <span className="set-label">{label}</span>
+              <Icon name="chevR" size={16} sw={2} stroke="#b9bdb2" />
+            </button>
+          ))}
+        </div>
+        <button className="signout">Sign out</button>
+      </div>
+    </div>
+  );
+}
+
+function CafeApp() {
+  const state = useCafeState();
+  const [tab, setTab] = useState('order');
+  return (
+    <div className="app">
+      <div className="app-body">
+        {tab === 'order' && <OrderScreen state={state} />}
+        {tab === 'deliveries' && <DeliveriesScreen state={state} />}
+        {tab === 'invoices' && <InvoicesScreen state={state} />}
+        {tab === 'me' && <MeScreen />}
+      </div>
+      <BottomTabs tabs={CAFE_TABS} active={tab} onChange={setTab} />
+    </div>
+  );
+}
+
+window.CafeApp = CafeApp;
+
+</script>
+
+<script type="text/babel" data-presets="react" data-from="courier.jsx">
+// ─────────────────────────────────────────────────────────────
+// BOBO — Courier app
+// ─────────────────────────────────────────────────────────────
+const COURIER_TABS = [
+  { id: 'route', label: 'Route', icon: 'route' },
+  { id: 'map', label: 'Map', icon: 'pin' },
+  { id: 'history', label: 'History', icon: 'clock' },
+  { id: 'me', label: 'Me', icon: 'user' },
+];
+
+// deterministic mock line-items per stop
+const STOP_LINES = {
+  1: [['Croissants', 20], ['Pain au Choc', 15], ['Smoked Brisket', '2.5 kg'], ['Sourdough', 6], ['Almond Croissant', 8]],
+  2: [['Croissants', 24], ['Pain au Choc', 18], ['Smoked Chicken', '3 kg'], ['Focaccia', 10], ['Honey Cake', 4]],
+  3: [['Croissants', 14], ['Brownie', 10], ['Halal Sausage', '2 kg'], ['Burger Bun', 12]],
+  4: [['Croissants', 16], ['Pain au Choc', 10], ['Smoked Lamb', '2 kg'], ['Apple Tart', 6]],
+  5: [['Croissants', 12], ['Choco Cookies', 8], ['Pickled Goods', '1 kg']],
+};
+
+function useRouteState() {
+  const [stops, setStops] = useState(() => {
+    try { const s = JSON.parse(localStorage.getItem('bobo_route_v2')); if (s) return s; } catch (e) {}
+    return ROUTE.map(r => ({ ...r }));
+  });
+  useEffect(() => { localStorage.setItem('bobo_route_v2', JSON.stringify(stops)); }, [stops]);
+
+  const confirmCurrent = () => setStops(prev => {
+    const next = prev.map(s => ({ ...s }));
+    const i = next.findIndex(s => s.status === 'enroute');
+    if (i === -1) return next;
+    const now = new Date();
+    next[i].status = 'delivered';
+    next[i].time = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    next[i].proof = true;
+    const j = next.findIndex(s => s.status === 'pending');
+    if (j !== -1) next[j].status = 'enroute';
+    return next;
+  });
+  const reset = () => setStops(ROUTE.map(r => ({ ...r })));
+  return { stops, confirmCurrent, reset };
+}
+
+function StopCard({ stop, expanded, onToggle }) {
+  const badgeCls = stop.status === 'delivered' ? 'sb-done' : stop.status === 'enroute' ? 'sb-now' : 'sb-wait';
+  return (
+    <div className={'scard' + (stop.status === 'enroute' ? ' now' : '') + (expanded ? ' open' : '')}>
+      <button className="scard-hd" onClick={onToggle}>
+        <span className={'sbadge ' + badgeCls}>{stop.status === 'delivered' ? <Icon name="check" size={16} sw={2.6} stroke="#fff" /> : stop.n}</span>
+        <div className="scard-txt">
+          <div className="scard-name">BOBO {stop.loc}</div>
+          <div className="scard-addr">{stop.addr}</div>
+        </div>
+        <StatusPill kind={stop.status} />
+      </button>
+      <div className="scard-meta">
+        <span>{stop.items} items · {stop.lines} lines</span>
+        {stop.status === 'delivered'
+          ? <span className="meta-proof"><Icon name="camera" size={14} sw={1.8} stroke="#14503c" /> proof · {stop.time}</span>
+          : <span className="meta-open" onClick={onToggle}>{expanded ? 'Hide items' : 'View items'}</span>}
+      </div>
+      {expanded && (
+        <div className="scard-lines">
+          {(STOP_LINES[stop.n] || []).map(([n, q], k) => (
+            <div key={k} className="sline"><span>{n}</span><span className="sline-q">{q}</span></div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function RouteScreen({ route }) {
+  const [open, setOpen] = useState(null);
+  const delivered = route.stops.filter(s => s.status === 'delivered').length;
+  const current = route.stops.find(s => s.status === 'enroute');
+  const allDone = delivered === route.stops.length;
+  return (
+    <div className="screen">
+      <div className="hd-scroll">
+        <header className="hd"><div className="eyebrow">Carl · Courier</div><h1 className="display">Route · today</h1></header>
+        <div className="banner ok" style={{ marginTop: 4 }}>
+          <span className="bnr-ic"><Icon name="box" size={15} sw={1.8} stroke="#14503c" /></span>
+          <div><strong>{route.stops.length} stops · {delivered} delivered.</strong> Pickup at the bakery confirmed 06:10 AM.</div>
+        </div>
+        <div className="cat-list" style={{ marginTop: 16 }}>
+          {route.stops.map(s => (
+            <StopCard key={s.n} stop={s} expanded={open === s.n} onToggle={() => setOpen(open === s.n ? null : s.n)} />
+          ))}
+        </div>
+        <div style={{ height: 8 }} />
+      </div>
+      <div className="actionbar">
+        <button className={'cta' + (allDone ? ' done' : '')} onClick={() => allDone ? route.reset() : route.confirmCurrent()}>
+          {allDone ? (<><Icon name="check" size={20} sw={2.4} stroke="#fff" /> Route complete · restart</>) : 'Confirm delivery'}
+        </button>
+        <div className="actionbar-sub">
+          {allDone ? 'All stops delivered' : current ? `Stop ${current.n} of ${route.stops.length} · BOBO ${current.loc}` : `${delivered} of ${route.stops.length}`}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MapScreen({ route }) {
+  return (
+    <div className="screen">
+      <div className="hd-scroll">
+        <header className="hd"><div className="eyebrow">Carl · Courier</div><h1 className="display">Map</h1></header>
+        <div className="mapbox">
+          <div className="map-grid" />
+          <svg className="map-path" viewBox="0 0 300 360" preserveAspectRatio="none">
+            <path d="M40 60 C120 90 90 180 180 200 S150 300 250 320" fill="none" stroke="#14503c" strokeWidth="2.4" strokeDasharray="2 7" strokeLinecap="round" opacity="0.55" />
+          </svg>
+          {route.stops.map((s, i) => {
+            const pos = [[40, 60], [120, 130], [180, 200], [210, 270], [250, 320]][i];
+            const cls = s.status === 'delivered' ? 'mp-done' : s.status === 'enroute' ? 'mp-now' : 'mp-wait';
+            return <span key={s.n} className={'mpin ' + cls} style={{ left: pos[0], top: pos[1] }}>{s.status === 'delivered' ? '✓' : s.n}</span>;
+          })}
+          <div className="map-legend">East London · 5 stops</div>
+        </div>
+        <div className="map-next">
+          <Icon name="pin" size={18} sw={1.9} stroke="#14503c" />
+          <div>
+            <div className="mn-lab">Next stop</div>
+            <div className="mn-name">{(route.stops.find(s => s.status === 'enroute') || route.stops[route.stops.length - 1]).loc} · {(route.stops.find(s => s.status === 'enroute') || route.stops[route.stops.length - 1]).addr}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function HistoryScreen() {
+  const days = [
+    { d: 'Fri 30 May', stops: 5, items: 241 },
+    { d: 'Thu 29 May', stops: 5, items: 198 },
+    { d: 'Wed 28 May', stops: 4, items: 176 },
+    { d: 'Tue 27 May', stops: 5, items: 220 },
+  ];
+  return (
+    <div className="screen">
+      <div className="hd-scroll">
+        <header className="hd"><div className="eyebrow">Carl · Courier</div><h1 className="display">History</h1></header>
+        <div className="cat-list" style={{ marginTop: 4 }}>
+          {days.map(x => (
+            <div key={x.d} className="dcard">
+              <div className="dcard-top">
+                <div><div className="dcard-day">{x.d}</div><div className="dcard-sub">{x.stops} stops · {x.items} items</div></div>
+                <StatusPill kind="delivered" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CourierMe() {
+  return (
+    <div className="screen">
+      <div className="hd-scroll">
+        <header className="hd"><div className="eyebrow">Carl · Courier</div><h1 className="display">Me</h1></header>
+        <div className="profile">
+          <div className="profile-av">CA</div>
+          <div><div className="profile-name">Carl</div><div className="profile-sub">Courier · East London route</div></div>
+        </div>
+        <div className="settings">
+          {[['truck', 'Vehicle & route'], ['bell', 'Notifications'], ['clock', 'Shift · 06:00 – 11:00'], ['user', 'Account']].map(([ic, l], i, a) => (
+            <button key={l} className={'set-row' + (i === a.length - 1 ? ' last' : '')}>
+              <span className="set-ic"><Icon name={ic} size={19} sw={1.8} stroke="#14503c" /></span>
+              <span className="set-label">{l}</span>
+              <Icon name="chevR" size={16} sw={2} stroke="#b9bdb2" />
+            </button>
+          ))}
+        </div>
+        <button className="signout">Sign out</button>
+      </div>
+    </div>
+  );
+}
+
+function CourierApp() {
+  const route = useRouteState();
+  const [tab, setTab] = useState('route');
+  return (
+    <div className="app">
+      <div className="app-body">
+        {tab === 'route' && <RouteScreen route={route} />}
+        {tab === 'map' && <MapScreen route={route} />}
+        {tab === 'history' && <HistoryScreen />}
+        {tab === 'me' && <CourierMe />}
+      </div>
+      <BottomTabs tabs={COURIER_TABS} active={tab} onChange={setTab} />
+    </div>
+  );
+}
+
+window.CourierApp = CourierApp;
+
+</script>
+
+<script type="text/babel" data-presets="react" data-from="app.jsx">
+// ─────────────────────────────────────────────────────────────
+// BOBO — stage: both apps live, side by side, in iOS frames
+// ─────────────────────────────────────────────────────────────
+function Stage() {
+  return (
+    <div className="stage">
+      <div className="page-head">
+        <div className="page-eyebrow">BOBO · Ordering &amp; Delivery</div>
+        <h1 className="page-title">One bakery. Seven cafés. One app.</h1>
+        <p className="page-sub">
+          Locations place a weekly order from the production kitchen and the bakery; couriers run the
+          morning route with photo proof. Both prototypes below are live — tap around.
+        </p>
+      </div>
+      <div className="phones">
+        <div className="phone-wrap">
+          <IOSDevice><CafeApp /></IOSDevice>
+          <div className="cap-role">Location · Café</div>
+        </div>
+        <div className="phone-wrap">
+          <IOSDevice><CourierApp /></IOSDevice>
+          <div className="cap-role">Courier · Delivery</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<Stage />);
+
+</script>
+</body>
+</html>
